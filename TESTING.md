@@ -36,7 +36,7 @@ first. Start `/host` and join through `/play/CODE`.
    images should show an error. Text updates should render as text.
 5. Open **Join group chat** and check the host's invite destination. Copy the room link.
 6. Refresh, then open the saved `/room/CODE` link using the original browser. Confirm the
-   plan, RSVP, photo and updates remain. The home page's room-code form should reopen it.
+   plan, RSVP, photo and updates remain. Its direct link should reopen it; Home intentionally has no separate room-code form.
 7. Choose **Play again**. Quiz answers reset and questions rotate. The community plan and
    updates persist. After hosting a different room, the original host can still edit the
    older room from its saved link.
@@ -65,8 +65,8 @@ model documented in `README.md`. Test photos should be appropriate for the share
 3. Finish the game. Confirm the projector's campus task and the phone's three checkboxes.
    Follow the map and official spot link. Check a step and refresh in the same browser.
    Progress is browser-local, separate from the existing shared planner.
-4. Return home and open the recent-room shortcut. Existing planner, RSVP, photo and chat
-   features should remain available.
+4. Open the saved room link directly. Existing planner, RSVP, photo and chat
+   features should remain available; Home has only Host, Join, and Community stories.
 
 ## Live stories (deployed site)
 
@@ -140,3 +140,22 @@ Delete your test stories from **Your stories** afterwards; do not leave fictiona
   verify everyone is represented. The sixth Finish must open the hangout/campus task.
 - Confirm existing stories, planner, chat and photo behavior still use their existing
   implementation. No new Supabase setup is needed for these gameplay changes.
+
+## December 1 regression checks
+
+- Home has exactly Host a game, Join a game, and Community stories, with no Already met
+  form or recent-room shortcuts. Check 320px and 390px widths and desktop. Public stories
+  navigation should not send people to a removed room picker.
+- Reproduce PostgreSQL `42703` for `players.quiz_round` and PostgREST `PGRST204` for
+  `voice_answers`. The player sees the exact quiz migration; a missing room title points
+  to the room-community migration. Permission failures must not be mislabeled as missing
+  schema. The host should explain missing quiz setup, and Start must remain disabled.
+- Retry the same failed quiz after restoring the expected schema in a local fixture.
+  Preserve the introduction, interests, voice-answer and this-or-that drafts; verify a real
+  successful save enables normal quiz completion and then host Start.
+- Enable music with a user click. Confirm notes play during Tier List and Habet. Change
+  volume, mute, pause/resume Habet, and move to Talk It Out. Check that the AudioContext
+  suspends for discussion, paused turns and hidden pages, and closes when leaving Host.
+- Run the existing game, replay, kick and all-three-middle-game assertions alongside these
+  checks. Production issue #5 remains pending until its owner-applied database upgrade is
+  verified with a successful live quiz and start. Local mocks cannot close that dependency.

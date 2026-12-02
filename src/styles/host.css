@@ -864,3 +864,40 @@
   min-height: 0;
   overflow-y: auto;
 }
+.game-music {
+  position: absolute;
+  bottom: 7px;
+  left: 48px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  font-size: 12px;
+  max-width: 730px;
+  color: var(--white);
+}
+.music-toggle {
+  border: 2px solid var(--ink);
+  border-radius: 9px;
+  background: var(--white);
+  color: var(--ink);
+  font: 900 13px var(--font-body);
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.music-volume {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.music-volume input {
+  width: 90px;
+  accent-color: var(--yellow);
+}
+.music-error {
+  background: #fff;
+  color: var(--ink);
+  padding: 2px 8px;
+  border-radius: 5px;
+}

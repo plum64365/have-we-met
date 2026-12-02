@@ -140,7 +140,7 @@ export the plan as a calendar event. Updating a plan asks players to confirm the
 The shared `/room/CODE` page holds photo and text updates across games. Photos are resized
 and re-encoded as JPEGs on the device, with a 300,000-character limit, then saved with the
 post. This release needs no additional Storage bucket. The board loads twenty posts at a
-time. A saved room link and the home page's room-code form let players return later.
+time. A saved room link lets players return later; the home page stays focused on Host, Join, and Community stories.
 Player and host recognition use the browser they originally joined or hosted with.
 
 The room board follows this account-free classroom prototype's existing access model.
@@ -162,7 +162,7 @@ new tables, migrations, environment variables, or deployed Edge Function changes
 adaptation takes effect with the frontend deployment. The shared AI prompt source includes
 more detailed context guidance for a future, separately authorized generator update.
 
-Exploration checklist progress, story drafts, bookmarks, and recent-room shortcuts stay
+Exploration checklist progress, story drafts, and bookmarks stay
 on the same browser. Existing room plans and room updates still use their existing shared
 backend.
 
@@ -224,3 +224,18 @@ A different browser profile remains a different player.
 This update changes no Supabase migrations, functions, or settings. It preserves the live
 stories implementation from commit b969686. Deploy the frontend through the existing
 Vercel project and keep its current environment variables.
+
+## Simple home screen and game music
+
+Home has three actions: Host a game, Join a game, and Community stories. The redundant
+Already met form and recent-room shortcuts are removed, along with misleading public
+story links back to the room picker. Existing end-game planner links still work.
+
+The host can enable an original synthesized instrumental loop and adjust its volume.
+Music is off until the host enables it, pauses for Talk It Out, result screens, paused
+Habet turns and group guessing/voting, and stops when the host page is left or hidden.
+There are no third-party recordings or remote audio requests.
+
+If a quiz save names `quiz_round` or `voice_answers` as missing, see the December 1 section
+in `SETUP.md`. That production database upgrade must be completed by the Supabase owner;
+keeping a browser draft does not mean the answer has reached the server.

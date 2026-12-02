@@ -36,13 +36,4 @@ export function useDraft<T>(key: string, fallback: T): [T, (value: T) => void, b
   )
   return [value, update, saved]
 }
-export function saveError(error: unknown): string {
-  const text = error instanceof Error ? error.message : 'Check your connection and try again.'
-  if (/title|description/i.test(text) && /column|schema cache/i.test(text))
-    return 'The game server needs the existing room setup update. Your draft is kept on this browser. Ask the host to contact the project owner.'
-  if (/voice_answers|quiz_round|column|schema cache/i.test(text))
-    return 'The game server needs the existing quiz update. Your draft is kept on this browser. Ask the host to contact the project owner.'
-  if (/permission|row.level|policy|denied|42501/i.test(text))
-    return 'The game server refused this save. Your draft is kept on this browser. Ask the host to check the project permissions.'
-  return text
-}
+export { saveError } from '../shared/save-errors.ts'

@@ -142,14 +142,19 @@ export function voiceAnswersFor(player: Pick<PlayerRow, 'voice_text' | 'voice_an
 }
 
 export function quizComplete(player: PlayerRow, round: number): boolean {
-  return player.quiz_done && (player.quiz_round ?? round) === round
+  return player.quiz_done && player.quiz_round === round && Array.isArray(player.voice_answers)
 }
 
 export function canStartGame(players: PlayerRow[], round: number): boolean {
   return (
     players.length >= MIN_PLAYERS &&
     players.length <= MAX_PLAYERS &&
-    players.every((player) => quizComplete(player, round))
+    players.every(
+      (player) =>
+        Number.isInteger(player.quiz_round) &&
+        Array.isArray(player.voice_answers) &&
+        quizComplete(player, round),
+    )
   )
 }
 

@@ -16,6 +16,8 @@ import { contextualRoom } from '../src/shared/contextual.ts'
 import { CAMPUS_QUESTIONS, exploresCampus, INTRODUCTION_PREFIX, introductionFor, introductionThemes, quizForContext } from '../src/shared/experience.ts'
 import { GAME_CATALOG, middleChoice, middleSeed, partyClue, partyGuess, partyNextClue, partyVote, privatePartyCard, selectMiddleGame, startParty } from '../src/shared/middle-games.ts'
 import { acceptHabet, expireHabet, habetSeconds, passHabet, pauseHabet, startHabet } from '../src/shared/habet.ts'
+import { gameMusicActive } from '../src/shared/music.ts'
+import { GameSaveError, saveError } from '../src/shared/save-errors.ts'
 import { validateContent } from '../src/shared/validate.ts'
 import { feedCursorFilter, mergeFeed, sameContent, storyErrorMessage, StoryNotice, storyProblems } from '../src/lib/storyRules.ts'
 
@@ -225,11 +227,37 @@ test('the validator rejects duplicate Real Talk questions and overly long tier i
 })
 
 test('the host cannot start while a joined player is still taking or retrying the quiz', () => {
-  const players = makePlayers(3).map((player) => ({ ...player, quiz_round: 2 }))
+  const players = makePlayers(3).map((player) => ({ ...player, quiz_round: 2, voice_answers: [] }))
   assert.equal(canStartGame(players, 2), true)
   assert.equal(canStartGame([{ ...players[0], quiz_done: false }, ...players.slice(1)], 2), false)
   assert.equal(canStartGame(players, 3), false)
   assert.equal(canStartGame(players.slice(0, 1), 2), false)
+})
+
+test('missing quiz columns cannot be mistaken for a completed current quiz', () => {
+  const players = makePlayers(3).map((player) => ({ ...player, quiz_round: 1, voice_answers: [] }))
+  assert.equal(canStartGame(players, 1), true)
+  assert.equal(canStartGame(players.map((player) => ({ ...player, quiz_round: undefined })), 1), false)
+  assert.equal(canStartGame(players.map((player) => ({ ...player, voice_answers: undefined })), 1), false)
+})
+test('save diagnostics retain backend codes and name only the required upgrade', () => {
+  const error = new GameSaveError({ code: '42703', message: 'column players.quiz_round does not exist', hint: 'Perhaps quiz_done' })
+  assert.equal(error.code, '42703')
+  assert.equal(error.hint, 'Perhaps quiz_done')
+  assert.match(saveError(error), /20261113012216_quiz_variety.sql/)
+  assert.match(saveError({ code: 'PGRST204', message: "Could not find the 'voice_answers' column of 'players' in the schema cache" }), /players.voice_answers/)
+  assert.match(saveError({ code: '42703', message: 'column rooms.title does not exist' }), /20261116004911_room_community.sql/)
+  assert.doesNotMatch(saveError({ code: '42501', message: 'permission denied for column voice_answers' }), /quiz migration/)
+  assert.match(saveError({ code: '42501', message: 'permission denied for column voice_answers' }), /permissions/)
+  assert.doesNotMatch(saveError(new Error('An unrelated column value is invalid')), /migration/)
+})
+test('music plays only in active games and stays silent during discussion and results', () => {
+  for (const phase of ['lobby','building','common_ground','transition','realtalk','hangout']) assert.equal(gameMusicActive({ phase, phase_data: {} }), false)
+  assert.equal(gameMusicActive({ phase: 'tierlist', phase_data: {} }), true)
+  assert.equal(gameMusicActive({ phase: 'wit_answer', phase_data: {} }), false)
+  assert.equal(gameMusicActive({ phase: 'wit_answer', phase_data: { habet: { status: 'playing' } } }), true)
+  assert.equal(gameMusicActive({ phase: 'wit_answer', phase_data: { habet: { status: 'playing', paused: {} } } }), false)
+  for (const stage of ['reveal','guess','vote']) assert.equal(gameMusicActive({ phase: 'wit_answer', phase_data: { party: { stage } } }), false)
 })
 
 console.log('Three-game flow')

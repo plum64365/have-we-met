@@ -304,3 +304,38 @@
 .cg-games .game-card h3 {
   font-size: 26px;
 }
+.home-simple {
+  min-height: 100dvh;
+  justify-content: center;
+  gap: 24px;
+  padding-block: 36px;
+}
+.home-main-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+.home-main-actions .btn {
+  width: 100%;
+  min-height: 64px;
+}
+.home-caption {
+  max-width: 320px;
+  line-height: 1.5;
+  font-size: 16px;
+}
+.home-simple > .logo {
+  font-size: clamp(38px, 12.5vw, 58px);
+}
+.home-simple .home-blobs .blob {
+  width: clamp(32px, 10vw, 46px);
+  height: auto;
+}
+.home-simple .home-blobs {
+  gap: 2px;
+}
+.home-caption {
+  color: var(--white);
+  align-self: center;
+}

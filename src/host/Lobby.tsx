@@ -1,6 +1,7 @@
 import { QRCodeSVG } from 'qrcode.react'
 import { useEffect, useState } from 'react'
 import { Blob, IconArrow, IconCheck, IconPencil, Logo, useDelayed } from '../components/ui.tsx'
+import { saveError } from '../shared/save-errors.ts'
 import { removePlayer } from '../lib/api.ts'
 import { RoomDetails } from '../components/RoomDetails.tsx'
 import type { HostScreenProps } from '../pages/Host.tsx'
@@ -20,6 +21,9 @@ export function Lobby({ state, room, act }: HostScreenProps) {
   const doneCount = players.filter((p) => quizComplete(p, room.round)).length
   const enough = players.length >= MIN_PLAYERS
   const allDone = canStartGame(players, room.round)
+  const missingQuizSchema = players.some(
+    (player) => typeof player.quiz_round !== 'number' || !Array.isArray(player.voice_answers),
+  )
 
   // Auto-start: a cancelable countdown once everyone has finished. It restarts whenever
   // someone joins or finishes, and "Cancel" holds it until the lobby changes again.
@@ -49,7 +53,7 @@ export function Lobby({ state, room, act }: HostScreenProps) {
       await removePlayer(id, room.id)
       state.refresh()
     } catch (error) {
-      setRemoveError(error instanceof Error ? error.message : 'Could not remove the player. Try again.')
+      setRemoveError(saveError(error))
     } finally {
       setRemoving(null)
     }
@@ -128,6 +132,13 @@ export function Lobby({ state, room, act }: HostScreenProps) {
           )}
         </ul>
 
+        {missingQuizSchema && (
+          <p className="lobby-save-error" role="alert">
+            Quiz setup is missing on the server. Ask the Supabase owner to apply
+            20261113012216_quiz_variety.sql and refresh the API schema. Players’ drafts remain on their
+            phones.
+          </p>
+        )}
         {removeError && (
           <p className="lobby-save-error" role="alert">
             {removeError}

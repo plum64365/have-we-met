@@ -48,7 +48,7 @@ function StoryLayout({ children }: { children: ReactNode }) {
             Your stories
           </Link>
           <Link className="btn btn-yellow btn-small" to="/">
-            Your room
+            Home
           </Link>
         </div>
       </nav>
@@ -236,9 +236,6 @@ export function Stories() {
           <Link className="btn btn-white" to="/stories/mine">
             Your stories
           </Link>
-          <Link className="btn btn-white" to="/">
-            Find your group again
-          </Link>
         </div>
         <div className="story-journey" aria-label="Meet, explore, come back">
           <span>01 · Meet</span>
@@ -340,12 +337,11 @@ export function Stories() {
           <p className="kicker">Make it a regular thing</p>
           <h2>One hangout is a beginning.</h2>
           <p>
-            Go back to your room, pick the next date, and keep a record of the little things you discover
-            together.
+            Add the next chapter to your story and keep a record of the little things you discover together.
           </p>
         </div>
-        <Link className="btn btn-yellow" to="/">
-          Return to your room
+        <Link className="btn btn-yellow" to="/stories/mine">
+          Your stories
         </Link>
       </section>
     </StoryLayout>

@@ -1,11 +1,10 @@
 import { Link } from 'react-router-dom'
 import { CampusTask } from './CampusTask.tsx'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import type { FormEvent } from 'react'
 import { useCommunity } from '../hooks/useCommunity.ts'
 import { savePlan, savePost, saveRsvp } from '../lib/community.ts'
 import { spotById } from '../lib/game.ts'
-import { rememberRoom } from '../lib/returnVisits.ts'
 import { uuid } from '../lib/identity.ts'
 import { preparePhoto } from '../lib/photos.ts'
 import { calendarForPlan, inviteUrl } from '../shared/community.ts'
@@ -24,9 +23,6 @@ export function RoomCommunity({
   player?: PlayerRow
   editable?: boolean
 }) {
-  useEffect(() => {
-    rememberRoom({ code: room.code, title: room.title })
-  }, [room.code, room.title])
   const data = useCommunity(room.id)
   const [editing, setEditing] = useState(false)
   const [message, setMessage] = useState('')

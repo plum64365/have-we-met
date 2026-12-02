@@ -1,5 +1,6 @@
 // Every database write in the app goes through this file.
 
+import { GameSaveError } from '../shared/save-errors.ts'
 import { MAX_PLAYERS } from '../shared/quiz.ts'
 import type { Step } from '../shared/machine.ts'
 import type {
@@ -28,7 +29,7 @@ export async function createRoom(): Promise<RoomRow> {
 
 export async function fetchRoomByCode(code: string): Promise<RoomRow | null> {
   const { data, error } = await supabase.from('rooms').select().eq('code', code.toUpperCase()).maybeSingle()
-  if (error) throw new Error(error.message)
+  if (error) throw new GameSaveError(error)
   return (data as RoomRow | null) ?? null
 }
 
@@ -79,14 +80,14 @@ export async function joinRoom(roomId: string, playerId: string, name: string, a
 
 export async function updatePlayer(playerId: string, patch: Partial<PlayerRow>): Promise<void> {
   const { error } = await supabase.from('players').update(patch).eq('id', playerId)
-  if (error) throw new Error(error.message)
+  if (error) throw new GameSaveError(error)
 }
 
 /** A delayed save from an earlier game must never overwrite the new round's quiz. */
 export async function updateQuizPlayer(playerId: string, round: number, patch: Partial<PlayerRow>): Promise<void> {
   const { data, error } = await supabase.from('players').update(patch)
     .eq('id', playerId).eq('quiz_round', round).select('id')
-  if (error) throw new Error(error.message)
+  if (error) throw new GameSaveError(error)
   if (!data?.length) throw new Error('Your quiz did not save. The room may have moved on or the server refused the update. Your draft is kept; refresh or ask the host.')
 }
 
@@ -94,14 +95,14 @@ export async function removePlayer(playerId: string, roomId?: string): Promise<v
   let query = supabase.from('players').delete().eq('id', playerId)
   if (roomId) query = query.eq('room_id', roomId)
   const { data, error } = await query.select('id')
-  if (error) throw new Error(error.message)
+  if (error) throw new GameSaveError(error)
   if (!data?.length) throw new Error('This player was not removed. Refresh the room and try again.')
 }
 
 /** Stores a rounded location (or clears it with nulls). Nobody can read it back from the browser. */
 export async function setPlayerLocation(playerId: string, lat: number | null, lng: number | null): Promise<void> {
   const { error } = await supabase.rpc('set_player_location', { p_player_id: playerId, p_lat: lat, p_lng: lng })
-  if (error) throw new Error(error.message)
+  if (error) throw new GameSaveError(error)
 }
 
 export function touchPlayer(playerId: string) {
@@ -120,14 +121,14 @@ export async function applyStep(room: RoomRow, step: Step, extra: Partial<RoomRo
     .eq('id', room.id)
     .eq('rev', room.rev)
     .select('id')
-  if (error) throw new Error(error.message)
+  if (error) throw new GameSaveError(error)
   return (data ?? []).length > 0
 }
 
 /** Changes room fields other than the phase (content, quick play, phase_data tweaks). */
 export async function patchRoom(room: RoomRow, patch: Partial<RoomRow>): Promise<void> {
   const { data, error } = await supabase.from('rooms').update(patch).eq('id', room.id).select('id')
-  if (error) throw new Error(error.message)
+  if (error) throw new GameSaveError(error)
   if (!data?.length) throw new Error('The room could not be saved. It may have closed or the server denied permission.')
 }
 
@@ -149,7 +150,7 @@ export async function placeTier(room: RoomRow, itemIndex: number, tier: Tier): P
     { room_id: room.id, round: room.round, item_index: itemIndex, tier, placed_at: new Date().toISOString() },
     { onConflict: 'room_id,round,item_index' },
   )
-  if (error) throw new Error(error.message)
+  if (error) throw new GameSaveError(error)
 }
 
 export async function removeTier(room: RoomRow, itemIndex: number): Promise<void> {
@@ -159,5 +160,5 @@ export async function removeTier(room: RoomRow, itemIndex: number): Promise<void
     .eq('room_id', room.id)
     .eq('round', room.round)
     .eq('item_index', itemIndex)
-  if (error) throw new Error(error.message)
+  if (error) throw new GameSaveError(error)
 }

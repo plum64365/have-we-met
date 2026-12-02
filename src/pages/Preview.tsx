@@ -29,6 +29,8 @@ const players: PlayerRow[] = NAMES.map((name, i) => ({
   name,
   avatar: AVATARS[i % AVATARS.length],
   interests: ['Food', INTERESTS[(i % 4) + 1], INTERESTS[(i % 3) + 5], 'Anime'].slice(0, i === 2 ? 3 : 4),
+  quiz_round: 1,
+  voice_answers: [],
   voice_text: 'Rewatching Haikyuu and trying every ramen place on Convoy',
   this_or_that: { sleep: i < 4 ? 'b' : 'a', social: i % 2 ? 'a' : 'b', taste: 'b', place: 'a', plan: i % 3 ? 'b' : 'a' },
   shared_location: i < 4,

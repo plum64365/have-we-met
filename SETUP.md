@@ -149,6 +149,26 @@ The mic and location need HTTPS, so real phones need the deployed site.
 | `/stories` says "That did not load" | Stories migration missing | Apply `20261117220000_live_stories.sql`. |
 | Publishing says it is "not switched on" | Anonymous sign-ins are off | **Authentication > Sign In / Providers > Allow anonymous sign-ins**. |
 
+## December 1: production quiz and room schema blocker
+
+Read-only checks against the deployed app's configured project `fbwgxruwrhfqvsthhshn`
+confirmed missing `players.quiz_round`, `players.voice_answers`, `rooms.title`, and
+`rooms.description` (Postgres `42703`). The community tables return `PGRST205` through
+the API. The `stories` table is visible. These earlier missing upgrades prevent quiz saves,
+which in turn keeps the normal host Start disabled.
+
+The project owner must inspect the real schema/history and apply the full existing
+`20261113012216_quiz_variety.sql`, followed by `20261116004911_room_community.sql`,
+where still pending. Do not rerun `0001_init.sql`, drop tables, or clear browser drafts.
+If partially applied, reconcile missing objects safely using the existing migration as
+the required schema. Refresh the Data API with `NOTIFY pgrst, 'reload schema';`, then
+verify anonymous quiz saves, matching player/room rounds, new joins, and replay resets.
+A successful Vercel build does not apply SQL to the hosted database.
+
+The December frontend changes simplify Home to Host / Join / Community stories, show
+specific owner-actionable save errors, and add optional original game music that pauses
+for discussions and results. They do not apply or replace those database upgrades.
+
 ## Latest gameplay fixes and adaptive middle games
 
 Deploy the frontend only with the existing build command and environment variables.

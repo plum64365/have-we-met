@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react'
 import { Logo, Stage, useDelayed } from '../components/ui.tsx'
+import { GameMusic } from '../components/GameMusic.tsx'
 import { CommonGround } from '../host/CommonGround.tsx'
 import { Hangout } from '../host/Hangout.tsx'
 import { Building, Lobby } from '../host/Lobby.tsx'
@@ -253,6 +254,7 @@ function HostGame({ state, room, newRoom }: { state: RoomState; room: RoomRow; n
       >
         {screen}
       </div>
+      <GameMusic room={room} />
       {(problem || !state.connected) && (
         <div className="host-toast" role="status">
           {problem ?? 'Reconnecting to the game…'}
