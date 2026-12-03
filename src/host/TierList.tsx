@@ -1,20 +1,13 @@
 import { useState } from 'react'
-import { IconArrow, IconUndo, useDelayed } from '../components/ui.tsx'
+import { IconArrow, IconUndo } from '../components/ui.tsx'
 import { placeTier, removeTier } from '../lib/api.ts'
 import type { HostScreenProps } from '../pages/Host.tsx'
 import { TIERS } from '../shared/types.ts'
 import type { Tier } from '../shared/types.ts'
 
 export function TierList({ state, room, act }: HostScreenProps) {
-  const [automatic, setAutomatic] = useState(true)
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
-  const allPlaced =
-    !!room.content &&
-    room.content.tierlist.items.every((_, index) =>
-      state.placements.some((placement) => placement.item_index === index),
-    )
-  useDelayed(allPlaced && automatic, 5000, act.next)
   const content = room.content
   if (!content) return null
   const { topic, reason, items } = content.tierlist
@@ -76,14 +69,6 @@ export function TierList({ state, room, act }: HostScreenProps) {
             <div className="card pad tier-now tilt-r">
               <p className="tier-count">All {items.length} ranked</p>
               <p className="tier-item">That's the list!</p>
-              {automatic && (
-                <p className="hint">
-                  Habet is next. Continuing shortly…{' '}
-                  <button className="link-btn" onClick={() => setAutomatic(false)}>
-                    Stay here
-                  </button>
-                </p>
-              )}
               <button className="btn btn-big" disabled={act.busy} onClick={act.next}>
                 Next game <IconArrow size={30} />
               </button>
@@ -124,7 +109,6 @@ export function TierList({ state, room, act }: HostScreenProps) {
             className="link-btn"
             disabled={!last}
             onClick={() => {
-              setAutomatic(false)
               if (last)
                 void removeTier(room, last.item_index)
                   .then(state.refresh)
