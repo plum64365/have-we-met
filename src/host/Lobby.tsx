@@ -170,14 +170,9 @@ export function Lobby({ state, room, act }: HostScreenProps) {
         )}
         <div className="lobby-actions">
           {armed ? (
-            <div className="autostart" role="status">
-              <span>
-                Everyone's done! Starting in <strong>{Math.max(0, left)}</strong>
-              </span>
-              <button className="btn btn-white btn-small" onClick={() => setCancelled(signature)}>
-                Cancel
-              </button>
-            </div>
+            <button className="btn btn-big btn-white lobby-cancel" onClick={() => setCancelled(signature)}>
+              Cancel
+            </button>
           ) : (
             <p className="lobby-hint">
               {!enough
@@ -193,7 +188,14 @@ export function Lobby({ state, room, act }: HostScreenProps) {
             disabled={!allDone || removing !== null || act.busy}
             onClick={act.start}
           >
-            Everyone's in <IconArrow size={30} />
+            {armed ? (
+              <span className="autostart-count">
+                Starting in <strong>{Math.max(0, left)}</strong>
+              </span>
+            ) : (
+              "Everyone's in"
+            )}{' '}
+            <IconArrow size={30} />
           </button>
         </div>
       </section>

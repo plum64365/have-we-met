@@ -230,7 +230,7 @@
 }
 /* Keep the room code visible even with a full roster and a long introduction. */
 .lobby-join {
-  gap: 8px;
+  --lobby-gap: 8px;
 }
 .lobby-join .btn {
   min-height: 40px;

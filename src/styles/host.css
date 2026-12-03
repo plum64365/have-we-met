@@ -112,10 +112,11 @@
   gap: 48px;
 }
 .lobby-join {
+  --lobby-gap: 12px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 12px;
+  gap: var(--lobby-gap);
   text-align: center;
 }
 .lobby-join .logo {
@@ -125,6 +126,8 @@
 .qr-card {
   padding: 16px;
   line-height: 0;
+  /* Extra breathing room above and below the QR: 2x the column gap. */
+  margin-block: calc(var(--lobby-gap, 12px) * 2);
 }
 .lobby-url {
   margin-top: 8px;
@@ -208,23 +211,13 @@
   font-size: 22px;
   font-weight: 800;
 }
-.autostart {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 14px;
-  font-size: 22px;
-  font-weight: 800;
+/* Cancel sits beside the start button, separated only by .lobby-actions' gap. */
+.lobby-cancel {
+  margin-left: auto;
 }
-.autostart strong {
+.autostart-count strong {
   display: inline-block;
-  min-width: 1.4em;
-  font-family: var(--font-head);
-  font-weight: 400;
-  font-size: 40px;
-  color: var(--yellow);
-  text-shadow: 3px 3px 0 var(--ink);
+  min-width: 1.2em;
   text-align: center;
 }
 .lobby-new {
@@ -405,7 +398,7 @@
   right: 0;
   bottom: 0;
   display: flex;
-  align-items: flex-end;
+  align-items: center;
   justify-content: space-between;
   gap: 20px;
 }
