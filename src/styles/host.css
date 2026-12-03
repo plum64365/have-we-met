@@ -49,6 +49,13 @@
   margin-left: 10px;
   color: var(--yellow);
 }
+.host-h2 .count-done {
+  color: var(--green);
+}
+.host-h2 .h2-divider {
+  margin: 0 8px;
+  opacity: 0.5;
+}
 .host-sub {
   font-size: 28px;
   font-weight: 800;
@@ -221,10 +228,15 @@
   text-align: center;
 }
 .lobby-new {
-  align-self: flex-end;
   min-height: 30px;
-  font-size: 16px;
+  margin-top: -4px;
+  font-size: 15px;
   color: var(--white);
+  opacity: 0.7;
+}
+.lobby-new:hover,
+.lobby-new:focus-visible {
+  opacity: 1;
 }
 .building-blobs {
   display: flex;

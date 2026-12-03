@@ -3,7 +3,6 @@ import { useEffect, useState } from 'react'
 import { Blob, IconArrow, IconCheck, IconPencil, Logo, useDelayed } from '../components/ui.tsx'
 import { saveError } from '../shared/save-errors.ts'
 import { removePlayer } from '../lib/api.ts'
-import { RoomDetails } from '../components/RoomDetails.tsx'
 import type { HostScreenProps } from '../pages/Host.tsx'
 import { MAX_PLAYERS, MIN_PLAYERS, canStartGame, quizComplete } from '../shared/quiz.ts'
 
@@ -13,7 +12,6 @@ export function Lobby({ state, room, act }: HostScreenProps) {
   const { players, onlineIds } = state
   const [removing, setRemoving] = useState<string | null>(null)
   const [removeError, setRemoveError] = useState('')
-  const [customizing, setCustomizing] = useState(false)
   const joinUrl = `${window.location.origin}/play/${room.code}`
   const shownUrl = joinUrl.replace(/^https?:\/\//, '')
   const localOnly = ['localhost', '127.0.0.1'].includes(window.location.hostname)
@@ -29,7 +27,7 @@ export function Lobby({ state, room, act }: HostScreenProps) {
   // someone joins or finishes, and "Cancel" holds it until the lobby changes again.
   const signature = `${players.length}:${doneCount}:${room.round}`
   const [cancelled, setCancelled] = useState<string | null>(null)
-  const armed = allDone && !customizing && removing === null && cancelled !== signature
+  const armed = allDone && removing === null && cancelled !== signature
   const [left, setLeft] = useState(AUTO_START_SECONDS)
   useEffect(() => {
     if (!armed) return
@@ -59,17 +57,28 @@ export function Lobby({ state, room, act }: HostScreenProps) {
     }
   }
 
+  // Switching codes strands everyone already here, so confirm unless the lobby is empty.
+  const newCode = () => {
+    if (players.length > 0) {
+      setCancelled(signature)
+      const who = players.length === 1 ? '1 player' : `${players.length} players`
+      if (!window.confirm(`Start over with a new room code? ${who} will need to rejoin with the new code.`)) return
+    }
+    act.newRoom()
+  }
+
   const slots = Array.from({ length: MAX_PLAYERS }, (_, i) => players[i] ?? null)
 
   return (
     <div className="lobby">
       <section className="lobby-join">
         <Logo small />
-        <h1 className="room-welcome" title={room.title}>
-          {room.title || 'Have We Met?'}
-        </h1>
+        {room.title && (
+          <h1 className="room-welcome" title={room.title}>
+            {room.title}
+          </h1>
+        )}
         {room.description && <p className="room-description lobby-description">{room.description}</p>}
-        <RoomDetails room={room} onSaved={state.refresh} onEditingChange={setCustomizing} />
         <div className="card qr-card tilt-l">
           <QRCodeSVG
             value={joinUrl}
@@ -91,6 +100,9 @@ export function Lobby({ state, room, act }: HostScreenProps) {
         <p className="lobby-code" aria-label={`Room code ${room.code.split('').join(' ')}`}>
           {room.code}
         </p>
+        <button className="link-btn lobby-new" disabled={act.busy} onClick={newCode}>
+          New code?
+        </button>
       </section>
 
       <section className="lobby-players">
@@ -99,6 +111,18 @@ export function Lobby({ state, room, act }: HostScreenProps) {
           <span className="count">
             {players.length}/{MAX_PLAYERS}
           </span>
+          {players.length > 0 && (
+            <>
+              {' '}
+              <span className="h2-divider" aria-hidden="true">
+                ·
+              </span>{' '}
+              Finished{' '}
+              <span className="count count-done">
+                {doneCount}/{players.length}
+              </span>
+            </>
+          )}
         </h2>
         <ul className="player-grid">
           {slots.map((p, i) =>
@@ -160,21 +184,18 @@ export function Lobby({ state, room, act }: HostScreenProps) {
                 ? `Need at least ${MIN_PLAYERS} players to start`
                 : allDone
                   ? 'Ready when you are'
-                  : `${doneCount} of ${players.length} finished the quiz`}
+                  : 'Waiting for everyone to finish the quiz'}
             </p>
           )}
 
           <button
             className="btn btn-big"
-            disabled={!allDone || customizing || removing !== null || act.busy}
+            disabled={!allDone || removing !== null || act.busy}
             onClick={act.start}
           >
             Everyone's in <IconArrow size={30} />
           </button>
         </div>
-        <button className="link-btn lobby-new" onClick={act.newRoom}>
-          Start a new room with a new code
-        </button>
       </section>
     </div>
   )

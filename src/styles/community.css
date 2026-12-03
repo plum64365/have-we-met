@@ -12,7 +12,8 @@
   overflow: auto;
 }
 .lobby-join .logo {
-  font-size: 28px;
+  font-size: 44px;
+  text-shadow: 3px 3px 0 var(--ink);
   margin-bottom: 0;
 }
 .lobby {
@@ -66,18 +67,11 @@
 .home-choice p {
   font-size: 17px;
 }
-.room-dialog,
 .community-dialog {
   border: var(--outline);
   max-height: 90dvh;
   color: var(--ink);
 }
-.room-dialog {
-  width: min(600px, calc(100vw - 40px));
-  padding: 28px;
-  font-size: 18px;
-}
-.room-dialog::backdrop,
 .community-dialog::backdrop {
   background: rgba(26, 16, 51, 0.8);
 }

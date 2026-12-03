@@ -17,13 +17,6 @@ export function writeDraft<T>(key: string, data: T): boolean {
     return false
   }
 }
-export function clearDraft(key: string) {
-  try {
-    localStorage.removeItem(key)
-  } catch {
-    /* Server data still determines completion. */
-  }
-}
 export function useDraft<T>(key: string, fallback: T): [T, (value: T) => void, boolean] {
   const [value, setValue] = useState<T>(() => readDraft(key, fallback))
   const [saved, setSaved] = useState(true)
