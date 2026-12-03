@@ -85,6 +85,41 @@ lobby -> building -> common_ground
   -> hangout -> (Play again) -> lobby
 ```
 
+## How the middle game is chosen
+
+`selectMiddleGame` in `src/shared/middle-games.ts` scores each game from the quiz answers,
+and the highest score wins. The pick is saved in `phase_data.middle_game`, so a refresh
+keeps the same game.
+
+```mermaid
+flowchart TD
+    A[Tier List ends] --> B{Middle game already saved<br/>in phase_data?}
+    B -- Yes --> Z[Reuse the saved game]
+    B -- No --> C[Keep games the group is big enough for<br/>Habet and Wavelength: 2+ players<br/>Imposter: 3+ players]
+    C --> D[Base score for every game:<br/>2 points per player with a matching interest]
+    D --> H[Habet<br/>+2 per player who prefers short rounds<br/>or learns by jumping in]
+    D --> W[Wavelength<br/>+0.5 per player<br/>+2 per player who prefers cooperating<br/>or learns by watching first]
+    D --> I{Imposter<br/>Do at least 60% of players share<br/>one of its interests?}
+    I -- No --> X[Ruled out]
+    I -- Yes --> I2[+2 per player who shares that interest]
+    H --> R[Rank by score]
+    W --> R
+    I2 --> R
+    R --> T{Tie at the top?}
+    T -- No --> P[Play the top game]
+    T -- Yes --> Q[Rotate through the tied games by round,<br/>so Play again changes the game]
+    P --> TOP[Topic: Campus life for new-student rooms,<br/>else the group's most shared matching interest,<br/>else Everyday things]
+    Q --> TOP
+```
+
+| Game | Matching interests | Extra points from the quiz |
+|---|---|---|
+| Habet | Food, Cooking, Sports, Fitness, Outdoors, Travel | "Several short rounds" or "Jump in and try" |
+| Wavelength | Music, Books, Art & design, Fashion, Going out, Travel | Half a point per player, plus "Cooperate" or "Watch first" |
+| Imposter | Gaming, Anime, Movies & TV, Tech, Books | Only eligible when 60% of the group shares one of these |
+
+The interest lists and minimum player counts live in `src/shared/game-catalog.json`.
+
 ## Where things are
 
 ```
