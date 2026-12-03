@@ -455,3 +455,144 @@ body[data-theme='pink'] .phone-top {
   margin: 0;
   min-width: 0;
 }
+
+/* Habet phone */
+.habet-phone {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+.habet-phone-bank {
+  text-align: center;
+}
+.habet-phone-topic {
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.habet-phone-bank ul {
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+  gap: 3px;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.habet-phone-bank li {
+  font-family: var(--font-head);
+  font-size: 15px;
+  line-height: 1.6;
+  background: var(--white);
+  color: var(--ink);
+  border-radius: 6px;
+}
+.habet-phone-bank li.used {
+  opacity: 0.35;
+  text-decoration: line-through;
+}
+.habet-phone-out {
+  text-align: center;
+  font-weight: 700;
+  background: var(--white);
+  color: var(--ink);
+  border-radius: 12px;
+  padding: 8px;
+}
+.habet-phone-card {
+  text-align: center;
+}
+.habet-phone-rules {
+  text-align: left;
+  padding-left: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.habet-phone-wait {
+  opacity: 0.7;
+}
+.habet-phone-clock {
+  font-family: var(--font-head);
+  font-size: 64px;
+  line-height: 1;
+}
+.habet-phone-input {
+  font-size: 22px;
+  text-align: center;
+}
+.habet-phone-hint {
+  font-weight: 700;
+}
+.habet-phone-pass {
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.habet-phone-answer {
+  font-family: var(--font-head);
+  font-size: 30px;
+}
+.habet-phone-votes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.habet-phone-thinker {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.habet-phone-answers {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  text-align: left;
+}
+.habet-phone-answers span {
+  opacity: 0.65;
+}
+.habet-phone .habet-lives {
+  color: var(--pink);
+  letter-spacing: 2px;
+}
+.habet-phone-loss {
+  background: var(--yellow);
+}
+.habet-phone-answers li.struck strong {
+  text-decoration: line-through;
+  opacity: 0.5;
+}
+.habet-phone-pop {
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: 12px;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: center;
+  background: var(--white);
+  color: var(--ink);
+  border: var(--outline);
+  border-radius: 20px;
+  padding: 16px;
+  box-shadow: 0 8px 0 var(--ink);
+  animation: habet-pop 180ms ease-out;
+}
+.habet-phone-pop h2 {
+  margin: 0;
+}
+@keyframes habet-pop {
+  from {
+    transform: translateY(40px);
+    opacity: 0;
+  }
+}

@@ -62,23 +62,47 @@ export const habetPlaying: HabetState = {
   remaining: ids.slice(0, 9),
   currentIndex: 3,
   eliminated: ids.slice(9),
+  lives: Object.fromEntries(ids.map((id, i) => [id, i >= 9 ? 0 : [3, 2, 3, 1, 3, 2, 3, 1, 2][i]])),
   blocked: ['B', 'D', 'M', 'P', 'R', 'S', 'T'],
   answers: [
-    { player_id: 'p0', text: 'Ramen', letter: 'R' },
-    { player_id: 'p1', text: 'Sushi', letter: 'S' },
-    { player_id: 'p2', text: 'Tacos', letter: 'T' },
-    { player_id: 'p3', text: 'Boba', letter: 'B' },
     { player_id: 'p4', text: 'Dumplings', letter: 'D' },
     { player_id: 'p5', text: 'Mochi', letter: 'M' },
     { player_id: 'p6', text: 'Pizza', letter: 'P' },
+    { player_id: 'p7', text: 'Lasagna but cold', letter: 'L', struck: true },
+    { player_id: 'p8', text: 'Boba', letter: 'B' },
+    { player_id: 'p0', text: 'Ramen', letter: 'R' },
+    { player_id: 'p1', text: 'Sushi', letter: 'S' },
+    { player_id: 'p2', text: 'Tacos', letter: 'T' },
   ],
-  turn: 7,
+  turn: 12,
   // Longer than a real turn so there is time to look at the screen.
   deadline: new Date(now + 60_000).toISOString(),
-  ends_at: new Date(now + 600_000).toISOString(),
   winners: [],
+  // p2's Tacos is open to "doesn't count" votes during p3's turn. p5 has voted.
+  challenge: { answer_index: 7, votes: ['p5'] },
 }
-export const habetDone: HabetState = { ...habetPlaying, status: 'complete', winners: ['p0', 'p3'] }
+export const habetRules: HabetState = {
+  ...habetPlaying,
+  status: 'rules',
+  remaining: ids,
+  eliminated: [],
+  lives: Object.fromEntries(ids.map((id) => [id, 3])),
+  currentIndex: 0,
+  blocked: [],
+  answers: [],
+  turn: 0,
+  challenge: undefined,
+}
+/** The group struck p2's Tacos: p2 lost a life and T is free again. */
+export const habetStruck: HabetState = {
+  ...habetPlaying,
+  blocked: habetPlaying.blocked.filter((letter) => letter !== 'T'),
+  answers: habetPlaying.answers.map((item, i) => (i === 7 ? { ...item, struck: true } : item)),
+  lives: { ...habetPlaying.lives, p2: 2 },
+  challenge: undefined,
+  last_loss: { player_id: 'p2', reason: 'struck', turn: 12 },
+}
+export const habetDone: HabetState = { ...habetPlaying, status: 'complete', winners: ['p0', 'p3'], challenge: undefined }
 
 export const middleWavelength: MiddleChoice = {
   id: 'wavelength',

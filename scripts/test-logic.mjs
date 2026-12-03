@@ -15,7 +15,7 @@ import { calendarForPlan, inviteUrl } from '../src/shared/community.ts'
 import { contextualRoom } from '../src/shared/contextual.ts'
 import { CAMPUS_QUESTIONS, exploresCampus, INTRODUCTION_PREFIX, answerThemes, quizForContext } from '../src/shared/experience.ts'
 import { GAME_CATALOG, middleChoice, middleSeed, partyClue, partyGuess, partyNextClue, partyVote, privatePartyCard, selectMiddleGame, startParty } from '../src/shared/middle-games.ts'
-import { acceptHabet, expireHabet, habetSeconds, passHabet, pauseHabet, startHabet } from '../src/shared/habet.ts'
+import { HABET_GRACE_MS, beginHabet, challengeHabet, expireHabet, habetChallengeCount, habetSeconds, passHabet, pauseHabet, startHabet, submitHabet } from '../src/shared/habet.ts'
 import { gameMusicActive } from '../src/shared/music.ts'
 import { GameSaveError, saveError } from '../src/shared/save-errors.ts'
 import { validateContent } from '../src/shared/validate.ts'
@@ -260,6 +260,7 @@ test('music plays only in active games and stays silent during discussion and re
   for (const phase of ['lobby','building','common_ground','transition','realtalk','hangout']) assert.equal(gameMusicActive({ phase, phase_data: {} }), false)
   assert.equal(gameMusicActive({ phase: 'tierlist', phase_data: {} }), true)
   assert.equal(gameMusicActive({ phase: 'wit_answer', phase_data: {} }), false)
+  assert.equal(gameMusicActive({ phase: 'wit_answer', phase_data: { habet: { status: 'rules' } } }), false)
   assert.equal(gameMusicActive({ phase: 'wit_answer', phase_data: { habet: { status: 'playing' } } }), true)
   assert.equal(gameMusicActive({ phase: 'wit_answer', phase_data: { habet: { status: 'playing', paused: {} } } }), false)
   for (const stage of ['reveal','guess','vote']) assert.equal(gameMusicActive({ phase: 'wit_answer', phase_data: { party: { stage } } }), false)
@@ -372,39 +373,97 @@ test('campus tier topics rotate and manual content edits remain authoritative', 
 })
 
 console.log('Habet')
-test('Habet blocks letters, rejects repeats, and accepts accented initial letters', () => {
+test('Habet opens on the rules and only starts the clock when the host begins', () => {
   const game = startHabet(makePlayers(3), 0)
-  const accepted = acceptHabet(game, 'Éclair', 100)
-  assert.deepEqual(accepted.blocked, ['E'])
-  assert.equal(accepted.currentIndex, 1)
+  assert.equal(game.status, 'rules')
+  assert.deepEqual(Object.values(game.lives), [3, 3, 3])
+  assert.equal(expireHabet(game, 999999), game)
+  assert.equal(passHabet(game, 999999), game)
+  assert.throws(() => submitHabet(game, 'p0', 'Apple', 10), /not running/)
+  const live = beginHabet(game, 50000)
+  assert.equal(live.status, 'playing')
+  assert.equal(Date.parse(live.deadline), 65000, 'a full game gets 15 seconds a turn')
+  assert.equal(beginHabet(live, 60000), live)
+})
+const playing = (n) => beginHabet(startHabet(makePlayers(n), 0), 0)
+test('Habet answers count at once and the next player starts straight away', () => {
+  const game = playing(4)
+  assert.throws(() => submitHabet(game, 'p1', 'Apple', 100), /not your turn/)
+  assert.throws(() => submitHabet(game, 'p0', '123', 100), /letter/)
+  const sent = submitHabet(game, 'p0', 'Éclair', 2000)
+  assert.deepEqual(sent.blocked, ['E'])
+  assert.equal(sent.remaining[sent.currentIndex], 'p1')
+  assert.equal(Date.parse(sent.deadline), 17000)
+  assert.deepEqual(sent.challenge, { answer_index: 0, votes: [] })
+  assert.throws(() => submitHabet(sent, 'p1', 'Eggs', 2100), /already used/)
   assert.equal(game.answers.length, 0, 'the saved game is not mutated')
-  assert.throws(() => acceptHabet(accepted, 'Eggs', 200), /blocked/)
-  assert.throws(() => acceptHabet(accepted, '123', 200), /letter/)
 })
-test('Habet removes only the expired current player and stops at a winner', () => {
-  const game = startHabet(makePlayers(3), 0)
-  assert.equal(expireHabet(game, 100), game)
-  const second = expireHabet(game, 12000)
-  assert.deepEqual(second.eliminated, ['p0'])
-  assert.equal(second.remaining[second.currentIndex], 'p1')
-  const done = passHabet(second, 12001)
-  assert.equal(done.status, 'complete')
-  assert.deepEqual(done.winners, ['p2'])
-  assert.equal(expireHabet(done, 999999), done)
-  assert.throws(() => acceptHabet(game, 'Apple', 12000), /Time is up/)
+test('Habet: half the others saying it does not count costs a life and frees the letter', () => {
+  const sent = submitHabet(playing(5), 'p0', 'Apple', 1000)
+  assert.equal(habetChallengeCount(sent).needed, 2)
+  assert.equal(challengeHabet(sent, 'p0'), sent, 'the answerer cannot vote')
+  const one = challengeHabet(sent, 'p2')
+  assert.deepEqual(one.challenge.votes, ['p2'])
+  assert.deepEqual(challengeHabet(one, 'p2').challenge.votes, [], 'voting again takes it back')
+  const struck = challengeHabet(one, 'p3')
+  assert.equal(struck.challenge, undefined)
+  assert.equal(struck.lives.p0, 2)
+  assert.deepEqual(struck.blocked, [])
+  assert.equal(struck.answers[0].struck, true)
+  assert.equal(struck.remaining[struck.currentIndex], 'p1', 'the next turn carries on')
+  assert.equal(struck.deadline, sent.deadline)
+  const again = submitHabet(struck, 'p1', 'Apple', 2000)
+  assert.equal(again.challenge.answer_index, 1)
+  const closed = expireHabet(again, 99999)
+  assert.equal(closed.challenge, undefined, 'the vote closes when the turn moves on')
 })
-test('Habet resumes after pause and caps play at two active minutes', () => {
-  const game = startHabet(makePlayers(12), 0, { description: 'New students exploring campus' })
+test('Habet: three lost lives put a player out and turns get shorter as lives run out', () => {
+  let game = playing(3)
+  assert.equal(expireHabet(game, 15000), game, "the turn waits out the grace period")
+  game = expireHabet(game, 15000 + HABET_GRACE_MS)
+  assert.equal(game.lives.p0, 2)
+  assert.equal(game.remaining[game.currentIndex], 'p1')
+  assert.ok(habetSeconds(game) < 15)
+  game = passHabet(game, 15001, 'p2')
+  assert.equal(game.lives.p1, 3, 'only the current player can pass')
+  let out = playing(2)
+  out = passHabet(out, 1, 'p0') // p0: 2
+  out = passHabet(out, 2, 'p1') // p1: 2
+  out = passHabet(out, 3, 'p0') // p0: 1
+  out = passHabet(out, 4, 'p1') // p1: 1
+  out = passHabet(out, 5, 'p0') // p0: out
+  assert.equal(out.status, 'complete')
+  assert.deepEqual(out.winners, ['p1'])
+  assert.deepEqual(out.eliminated, ['p0'])
+  assert.equal(expireHabet(out, 999999), out)
+  assert.ok(habetSeconds(out) >= 4)
+})
+test('Habet: a struck answer that takes a last life keeps the turn order right', () => {
+  let game = playing(4)
+  game = { ...game, lives: { ...game.lives, p1: 1 }, currentIndex: 1 }
+  game = submitHabet(game, 'p1', 'Bread', 0)
+  assert.equal(game.remaining[game.currentIndex], 'p2')
+  game = challengeHabet(challengeHabet(game, 'p0'), 'p3')
+  assert.deepEqual(game.remaining, ['p0', 'p2', 'p3'])
+  assert.equal(game.remaining[game.currentIndex], 'p2')
+  assert.deepEqual(game.eliminated, ['p1'])
+  assert.equal(game.last_loss.reason, 'struck')
+})
+test('Habet accepts an answer sent just after the deadline, within the grace period', () => {
+  const game = playing(3)
+  const late = submitHabet(game, 'p0', 'Apple', 15000 + HABET_GRACE_MS - 1)
+  assert.equal(late.answers.length, 1)
+  assert.throws(() => submitHabet(game, 'p0', 'Apple', 15000 + HABET_GRACE_MS), /Time is up/)
+  const paused = pauseHabet(game, 15000 + 100)
+  assert.equal(paused.paused.turn_ms, 0, 'pausing in the grace period keeps the turn, with no time left')
+})
+test('Habet resumes after pause', () => {
+  const game = beginHabet(startHabet(makePlayers(12), 0, { description: 'New students exploring campus' }), 0)
   assert.match(game.topic, /campus/)
   const paused = pauseHabet(game, 5000)
   assert.equal(expireHabet(paused, 999999), paused)
   const resumed = pauseHabet(paused, 20000)
-  assert.equal(Date.parse(resumed.deadline), 27000)
-  assert.equal(Date.parse(resumed.ends_at), 135000)
-  const done = expireHabet(resumed, 135001)
-  assert.equal(done.status, 'complete')
-  assert.equal(done.winners.length, 12)
-  assert.ok(habetSeconds(100) >= 3)
+  assert.equal(Date.parse(resumed.deadline), 30000)
 })
 test('legacy generator replies are limited to six discussion questions', () => {
   const players = makePlayers(12)

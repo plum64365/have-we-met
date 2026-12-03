@@ -177,19 +177,39 @@ export interface RoomPost {
   created_at: string
 }
 
+export const HABET_LIVES = 3
+export interface HabetAnswer {
+  player_id: string
+  text: string
+  letter: string
+  /** The group voted that it did not count: the player lost a life and the letter is free again. */
+  struck?: boolean
+}
 export interface HabetState {
-  status: 'playing' | 'complete'
+  /** 'rules' until the host presses Start. Nothing is timed before then. */
+  status: 'rules' | 'playing' | 'complete'
   topic: string
+  /** Players still in, in turn order. */
   remaining: string[]
   currentIndex: number
+  /** Players with no lives left, in the order they went out. */
   eliminated: string[]
+  /** Lives left per player (everyone who started). */
+  lives: Record<string, number>
   blocked: string[]
-  answers: { player_id: string; text: string; letter: string }[]
+  answers: HabetAnswer[]
   turn: number
+  /** ISO time the current turn ends. */
   deadline: string
-  ends_at: string
   winners: string[]
-  paused?: { turn_ms: number; game_ms: number }
+  paused?: { turn_ms: number }
+  /**
+   * The previous answer, open to "doesn't count" votes during the next player's turn.
+   * `votes` are the ids of players who said it doesn't count. Closes when the turn moves on.
+   */
+  challenge?: { answer_index: number; votes: string[] }
+  /** The last thing that cost a life, for the screens to announce. */
+  last_loss?: { player_id: string; reason: 'time' | 'pass' | 'struck'; turn: number }
 }
 
 export type MiddleGameId = 'habet' | 'wavelength' | 'imposter'

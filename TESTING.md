@@ -125,8 +125,14 @@ Delete your test stories from **Your stories** afterwards; do not leave fictiona
   selected for two players. The overview reason must use actual counts.
 - Confirm all three catalog entries and the chosen game are saved in room phase data.
   Refresh on another screen. The choice must not change mid-round.
-- Habet: accept an answer, block its first letter, reject a repeated letter, expire only
-  the current player, pause/resume across refresh, and end at one survivor or the cap.
+- Habet: phones and the shared screen show the rules until the host presses Start. On
+  your turn, type an answer on your phone; it counts at once and the next player's turn
+  starts. Everyone else (players who are out too) gets a "doesn't count?" popup during that
+  next turn; when half of them vote, the answerer loses a life, the answer is struck and the
+  letter frees up. The popup closes when the turn moves on. Timing out or passing costs a
+  life; at 0 lives a player is out without skipping anyone. Turns shrink from 15s toward 4s
+  as total lives drop. Check the live hint for a used letter or repeat, voting from two
+  phones at once, and refreshing mid-turn and mid-pause.
 - Wavelength: the clue giver reads their phone card; other cards do not show a target in
   normal UI. Record the clue, enter a group guess, reveal and score it. Play the second
   round with the next clue giver and continue.

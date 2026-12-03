@@ -4,7 +4,7 @@
     "name": "Habet",
     "min_players": 2,
     "interests": ["Food", "Cooking", "Sports", "Fitness", "Outdoors", "Travel"],
-    "description": "A quick category round with blocked first letters and a shrinking timer."
+    "description": "A quick category round with blocked first letters, three lives each, and a shrinking timer."
   },
   {
     "id": "wavelength",

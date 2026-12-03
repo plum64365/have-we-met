@@ -6,6 +6,7 @@ import type { Step } from '../shared/machine.ts'
 import type {
   AvatarColor,
   GameContent,
+  HabetState,
   PlayerRow,
   RoomRow,
   Tier,
@@ -123,6 +124,26 @@ export async function applyStep(room: RoomRow, step: Step, extra: Partial<RoomRo
     .select('id')
   if (error) throw new GameSaveError(error)
   return (data ?? []).length > 0
+}
+
+/**
+ * Changes the Habet game from any device. Reads the latest room, applies the pure `change`,
+ * and writes it back guarded by `rev`. Several phones vote at once, so a conflict rereads and
+ * tries again. `change` may throw to refuse (for example, an answer with a used letter).
+ */
+export async function mutateHabet(roomId: string, change: (game: HabetState) => HabetState): Promise<HabetState> {
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const { data: room, error } = await supabase.from('rooms').select().eq('id', roomId).maybeSingle()
+    if (error) throw new GameSaveError(error)
+    const current = (room as RoomRow | null)?.phase_data.habet
+    if (!room || room.phase !== 'wit_answer' || !current) throw new Error('Habet has ended.')
+    const next = change(current)
+    if (next === current) return current
+    const saved = await applyStep(room as RoomRow, { phase: 'wit_answer', phase_data: { ...room.phase_data, habet: next } })
+    if (saved) return next
+    await new Promise((resolve) => setTimeout(resolve, 60 + Math.random() * 180 * (attempt + 1)))
+  }
+  throw new Error('Too many people tapped at once. Try again.')
 }
 
 /** Changes room fields other than the phase (content, quick play, phase_data tweaks). */

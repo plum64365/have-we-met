@@ -63,7 +63,7 @@ export function CommonGround({ state, room, act }: HostScreenProps) {
           <h3>{habetOrPartyTopic(middle, state.players, room)}</h3>
           <p className="game-blurb">{GAME_CATALOG.find((game) => game.id === middle.id)?.description}</p>
           <p className="phones-badge away">
-            <IconEyes size={22} /> {middle.id === 'habet' ? 'Say it out loud' : 'Check your phone'}
+            <IconEyes size={22} /> Check your phone
           </p>
         </article>
         <article className="card game-card game-real">
