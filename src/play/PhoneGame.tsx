@@ -16,7 +16,7 @@ export function PhoneGame({ state, room, player }: Props) {
     case 'building':
       return <Message icon={<IconSpark size={72} />} iconClass="message-icon-building" title="Building your game…" body="Look up at the big screen." />
     case 'common_ground':
-      return <Message icon={<IconEyes size={72} />} title="Look up!" body="See what you all have in common." />
+      return <Message icon={<IconEyes size={72} />} iconClass="message-icon-lookup" title="Look up!" body="See what you all have in common." />
     case 'tierlist':
       if (room.phase_data.scribeId === player.id) {
         return <Message icon={<IconPencil size={72} />} title="You're the scribe!" body="Head to the laptop. The group debates, you tap the tier." />
@@ -24,7 +24,7 @@ export function PhoneGame({ state, room, player }: Props) {
       return <PhonesAway />
     case 'wit_answer':
       if (room.phase_data.party) return <PartyCard key={`${room.round}:${room.phase_data.party.kind}:${room.phase_data.party.round}`} game={room.phase_data.party} playerId={player.id} />
-      if (room.phase_data.habet) return <Message icon={<IconEyes size={72} />} title="Habet · Look up!" body="Take turns saying an answer with an unused first letter. The host enters it on the shared screen." />
+      if (room.phase_data.habet) return <Message icon={<IconEyes size={72} />} iconClass="message-icon-lookup" title="Habet · Look up!" body="Take turns saying an answer with an unused first letter. The host enters it on the shared screen." />
       return <PhonesAway />
     case 'hangout':
       return <RoomCommunity room={room} players={state.players} player={player} />
@@ -34,5 +34,5 @@ export function PhoneGame({ state, room, player }: Props) {
 }
 
 function PhonesAway() {
-  return <Message icon={<IconEyes size={84} />} title="Phones away!" body="Look up. This one happens out loud." />
+  return <Message icon={<IconEyes size={84} />} iconClass="message-icon-lookup" title="Phones away!" body="Look up. This one happens out loud." />
 }
