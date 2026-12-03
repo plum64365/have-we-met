@@ -184,6 +184,10 @@ export interface HabetAnswer {
   letter: string
   /** The group voted that it did not count: the player lost a life and the letter is free again. */
   struck?: boolean
+  /** How long the player took, in ms of their turn (paused time not counted). */
+  ms?: number
+  /** Time left on the clock when it was sent, in ms (0 when it came in during the grace period). */
+  left_ms?: number
 }
 export interface HabetState {
   /** 'rules' until the host presses Start. Nothing is timed before then. */
@@ -201,6 +205,8 @@ export interface HabetState {
   turn: number
   /** ISO time the current turn ends. */
   deadline: string
+  /** Length of the current turn in ms, to time answers. */
+  turn_ms?: number
   winners: string[]
   paused?: { turn_ms: number }
   /**

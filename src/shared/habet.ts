@@ -45,7 +45,11 @@ export function habetSeconds(game: HabetState) {
  */
 export const HABET_GRACE_MS = 500
 const overdue = (game: HabetState, now: number) => now >= Date.parse(game.deadline) + HABET_GRACE_MS
-const turnEnds = (game: HabetState, now: number) => new Date(now + habetSeconds(game) * 1000).toISOString()
+/** Starts a turn's clock: when it ends and how long it is. */
+function startTurn(game: HabetState, now: number): HabetState {
+  const turn_ms = habetSeconds(game) * 1000
+  return { ...game, turn_ms, deadline: new Date(now + turn_ms).toISOString() }
+}
 
 /** Opens on the rules. The clock is a placeholder until the host presses Start. */
 export function startHabet(players: PlayerRow[], now: number, room?: EventContext): HabetState {
@@ -63,12 +67,12 @@ export function startHabet(players: PlayerRow[], now: number, room?: EventContex
     deadline: new Date(now).toISOString(),
     winners: remaining.length > 1 ? [] : remaining,
   }
-  return { ...game, deadline: turnEnds(game, now) }
+  return startTurn(game, now)
 }
 /** The host's Start button: the first turn begins now. */
 export function beginHabet(game: HabetState, now: number): HabetState {
   if (game.status !== 'rules') return game
-  return { ...game, status: 'playing', deadline: turnEnds(game, now) }
+  return startTurn({ ...game, status: 'playing' }, now)
 }
 export const currentHabetPlayer = (game: HabetState): string | undefined =>
   game.status === 'playing' ? game.remaining[game.currentIndex] : undefined
@@ -121,7 +125,7 @@ function nextTurn(game: HabetState, now: number, stay: boolean): HabetState {
     turn: game.turn + 1,
     paused: undefined,
   }
-  return settle({ ...next, deadline: turnEnds(next, now) })
+  return settle(startTurn(next, now))
 }
 
 const fold = (value: string) => value.normalize('NFKD').replace(/[\u0300-\u036f]/g, '')
@@ -159,7 +163,9 @@ export function submitHabet(game: HabetState, playerId: string, answer: string, 
   if (problem) throw new Error(problem)
   const text = answer.replace(/\s+/g, ' ').trim()
   const letter = habetLetter(text)
-  const answers = [...game.answers, { player_id: playerId, text, letter }]
+  const ms = game.turn_ms === undefined ? undefined : Math.max(0, game.turn_ms - (Date.parse(game.deadline) - now))
+  const left_ms = Math.max(0, Date.parse(game.deadline) - now)
+  const answers = [...game.answers, { player_id: playerId, text, letter, ms, left_ms }]
   return nextTurn(
     { ...game, blocked: [...game.blocked, letter], answers, challenge: { answer_index: answers.length - 1, votes: [] } },
     now,
@@ -217,4 +223,63 @@ export function pauseHabet(game: HabetState, now: number): HabetState {
     return { ...game, paused: undefined, deadline: new Date(now + game.paused.turn_ms).toISOString() }
   if (overdue(game, now)) return expireHabet(game, now)
   return { ...game, paused: { turn_ms: Math.max(0, Date.parse(game.deadline) - now) } }
+}
+
+/** Everyone in finishing order: the winner, then the last one out down to the first. */
+export const habetStandings = (game: HabetState) => [...game.winners, ...[...game.eliminated].reverse()]
+
+export type HabetAwardId = 'fastest' | 'most' | 'closest'
+export interface HabetAward {
+  id: HabetAwardId
+  title: string
+  player_id: string
+  detail: string
+}
+/**
+ * End-of-round awards, from answers that counted. Ties go to whoever finished higher.
+ * An award nobody earned is left out.
+ */
+export function habetAwards(game: HabetState): HabetAward[] {
+  const counted = game.answers.filter((item) => !item.struck)
+  const place = habetStandings(game)
+  const rank = (id: string) => (place.includes(id) ? place.indexOf(id) : place.length)
+  const awards: HabetAward[] = []
+
+  const timed = counted.filter((item) => item.ms !== undefined)
+  const fastest = timed.reduce<(typeof timed)[number] | undefined>(
+    (best, item) =>
+      !best || item.ms! < best.ms! || (item.ms === best.ms && rank(item.player_id) < rank(best.player_id)) ? item : best,
+    undefined,
+  )
+  if (fastest)
+    awards.push({
+      id: 'fastest',
+      title: 'Fastest answer',
+      player_id: fastest.player_id,
+      detail: `“${fastest.text}” in ${(fastest.ms! / 1000).toFixed(1)}s`,
+    })
+
+  const clocked = counted.filter((item) => item.left_ms !== undefined)
+  const closest = clocked.reduce<(typeof clocked)[number] | undefined>(
+    (best, item) =>
+      !best ||
+      item.left_ms! < best.left_ms! ||
+      (item.left_ms === best.left_ms && rank(item.player_id) < rank(best.player_id))
+        ? item
+        : best,
+    undefined,
+  )
+  if (closest)
+    awards.push({
+      id: 'closest',
+      title: 'Closest call',
+      player_id: closest.player_id,
+      detail: `“${closest.text}” with ${(closest.left_ms! / 1000).toFixed(1)}s left`,
+    })
+
+  const counts = new Map<string, number>()
+  for (const item of counted) counts.set(item.player_id, (counts.get(item.player_id) ?? 0) + 1)
+  const most = [...counts].sort((a, b) => b[1] - a[1] || rank(a[0]) - rank(b[0]))[0]
+  if (most) awards.push({ id: 'most', title: 'Most answers', player_id: most[0], detail: most[1] === 1 ? '1 answer' : `${most[1]} answers` })
+  return awards
 }

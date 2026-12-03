@@ -15,7 +15,7 @@ import { calendarForPlan, inviteUrl } from '../src/shared/community.ts'
 import { contextualRoom } from '../src/shared/contextual.ts'
 import { CAMPUS_QUESTIONS, exploresCampus, INTRODUCTION_PREFIX, answerThemes, quizForContext } from '../src/shared/experience.ts'
 import { GAME_CATALOG, middleChoice, middleSeed, partyClue, partyGuess, partyNextClue, partyVote, privatePartyCard, selectMiddleGame, startParty } from '../src/shared/middle-games.ts'
-import { HABET_GRACE_MS, beginHabet, challengeHabet, expireHabet, habetChallengeCount, habetSeconds, passHabet, pauseHabet, startHabet, submitHabet } from '../src/shared/habet.ts'
+import { HABET_GRACE_MS, beginHabet, challengeHabet, expireHabet, habetAwards, habetChallengeCount, habetSeconds, habetStandings, passHabet, pauseHabet, startHabet, submitHabet } from '../src/shared/habet.ts'
 import { gameMusicActive } from '../src/shared/music.ts'
 import { GameSaveError, saveError } from '../src/shared/save-errors.ts'
 import { validateContent } from '../src/shared/validate.ts'
@@ -428,6 +428,27 @@ test('Habet: using every letter clears the board, keeps lives, and play goes on'
   assert.equal(game.answers.length, 26)
   assert.deepEqual(game.lives, { p0: 3, p1: 3, p2: 3 })
   assert.equal(submitHabet(game, game.remaining[game.currentIndex], 'Apple', 30).blocked[0], 'A')
+})
+test('Habet times answers without paused time and hands out awards', () => {
+  let game = playing(3) // turns are 15 s
+  game = submitHabet(game, 'p0', 'Apple', 4000)
+  assert.equal(game.answers[0].ms, 4000)
+  game = pauseHabet(game, 5000) // p1 had 1 s gone
+  game = pauseHabet(game, 60000)
+  game = submitHabet(game, 'p1', 'Bagel', 61500)
+  assert.equal(game.answers[1].ms, 2500, 'the pause does not count')
+  game = submitHabet(game, 'p2', 'Churro', 70000)
+  game = submitHabet(game, 'p0', 'Donut', 75000)
+  const awards = habetAwards(game)
+  assert.deepEqual(awards.map((a) => [a.id, a.player_id]), [['fastest', 'p1'], ['closest', 'p2'], ['most', 'p0']])
+  assert.match(awards[1].detail, /Churro.*6\.5s left/)
+  assert.match(awards[0].detail, /Bagel.*2\.5s/)
+  const late = submitHabet(playing(2), 'p0', 'Apple', 15000 + HABET_GRACE_MS - 1)
+  assert.equal(late.answers[0].left_ms, 0, 'an answer in the grace period had no time left')
+  assert.deepEqual(habetAwards(playing(2)), [], 'no answers, no awards')
+})
+test('Habet standings list the winner, then the last one out first', () => {
+  assert.deepEqual(habetStandings({ winners: ['p2'], eliminated: ['p0', 'p1'] }), ['p2', 'p1', 'p0'])
 })
 test('Habet: three lost lives put a player out and turns get shorter as lives run out', () => {
   let game = playing(3)
