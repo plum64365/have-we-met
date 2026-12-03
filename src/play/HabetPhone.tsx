@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Blob } from '../components/ui.tsx'
-import { Lives } from '../host/Habet.tsx'
+import { Lives } from '../host/Lives.tsx'
 import { useCountdown } from '../hooks/useCountdown.ts'
 import { mutateHabet } from '../lib/api.ts'
 import { serverNow } from '../lib/serverClock.ts'

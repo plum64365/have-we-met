@@ -741,6 +741,9 @@
   gap: 20px;
   min-height: 0;
 }
+.habet-side > .card {
+  flex: 1;
+}
 .habet-side h2 {
   font-size: 28px;
   margin-bottom: 14px;
@@ -764,25 +767,6 @@
   background: #e0dce8;
   color: #635b74;
   text-decoration: line-through;
-}
-.habet-answers {
-  min-height: 0;
-  overflow: auto;
-  flex: 1;
-}
-.habet-answers ul {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
-  font-size: 19px;
-  margin-bottom: 14px;
-}
-.habet-answers li {
-  overflow-wrap: anywhere;
-}
-.habet-answers li small {
-  opacity: 0.65;
-  font-size: 14px;
 }
 .habet-rules {
   display: grid;
@@ -826,24 +810,37 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 18px;
+  gap: 28px;
   min-height: 0;
   text-align: center;
 }
+.habet-start h2 {
+  margin-bottom: 0;
+}
 .habet-roster {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
   justify-content: center;
-  gap: 12px 18px;
-  max-height: 40%;
-  overflow: auto;
-  font-size: 20px;
+  gap: 18px 36px;
+  font-size: 24px;
   font-weight: 700;
+  text-align: left;
+}
+.habet-roster.compact {
+  gap: 14px 28px;
+  font-size: 20px;
+}
+.habet-roster.tiny {
+  gap: 10px 20px;
+  font-size: 16px;
 }
 .habet-roster li {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
+  min-width: 0;
+}
+.habet-steps strong {
+  font-weight: 900;
 }
 .habet-go {
   font-size: 32px;
@@ -852,7 +849,51 @@
 .habet-judging {
   display: flex;
   flex-direction: column;
+  gap: 16px;
+  background: #efe9ff;
+  border: var(--outline);
+  border-radius: var(--radius);
+  padding: 18px 20px 20px;
+}
+.habet-judging-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.habet-judging-label {
+  font-weight: 900;
+  font-size: 18px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+.habet-by {
+  font-size: 20px;
+  padding: 4px 16px 4px 6px;
+  gap: 8px;
+}
+.habet-vote {
+  display: flex;
+  align-items: center;
   gap: 14px;
+}
+.habet-vote .habet-tally {
+  flex: none;
+  font-size: 20px;
+}
+.habet-meter {
+  flex: 1;
+  height: 18px;
+  background: var(--white);
+  border: var(--outline-thin);
+  border-radius: 999px;
+  overflow: hidden;
+}
+.habet-meter span {
+  display: block;
+  height: 100%;
+  background: var(--pink);
+  transition: width 0.3s ease;
 }
 .habet-said {
   display: flex;
@@ -876,10 +917,6 @@
 }
 .habet-tally {
   font-weight: 700;
-}
-.habet-override {
-  display: flex;
-  gap: 10px;
 }
 .habet-wait {
   font-weight: 700;
@@ -925,15 +962,6 @@
 }
 .habet-players .out {
   opacity: 0.4;
-}
-.habet-answers li.struck {
-  text-decoration: line-through;
-  opacity: 0.5;
-}
-.habet-answers li strong {
-  background: var(--yellow);
-  border-radius: 5px;
-  padding: 0 5px;
 }
 .habet .hint {
   font-size: 16px;
