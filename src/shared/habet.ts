@@ -92,7 +92,14 @@ const finish = (game: HabetState): HabetState => ({
   paused: undefined,
   challenge: undefined,
 })
-const settle = (game: HabetState) => (game.remaining.length <= 1 || game.blocked.length === 26 ? finish(game) : game)
+/**
+ * The round ends only when one player has lives left. Once every letter is used the board
+ * clears and play goes on; lives carry over.
+ */
+function settle(game: HabetState): HabetState {
+  if (game.remaining.length <= 1) return finish(game)
+  return game.blocked.length >= HABET_LETTERS.length ? { ...game, blocked: [] } : game
+}
 
 /** Takes one life. A player with none left leaves the turn order without skipping anyone. */
 function loseLife(game: HabetState, id: string, reason: 'time' | 'pass' | 'struck'): HabetState {

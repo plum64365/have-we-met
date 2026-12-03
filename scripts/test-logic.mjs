@@ -417,6 +417,18 @@ test('Habet: half the others saying it does not count costs a life and frees the
   const closed = expireHabet(again, 99999)
   assert.equal(closed.challenge, undefined, 'the vote closes when the turn moves on')
 })
+test('Habet: using every letter clears the board, keeps lives, and play goes on', () => {
+  let game = playing(3)
+  const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
+  letters.forEach((letter, i) => {
+    game = submitHabet(game, game.remaining[game.currentIndex], `${letter}thing`, i)
+  })
+  assert.equal(game.status, 'playing')
+  assert.deepEqual(game.blocked, [])
+  assert.equal(game.answers.length, 26)
+  assert.deepEqual(game.lives, { p0: 3, p1: 3, p2: 3 })
+  assert.equal(submitHabet(game, game.remaining[game.currentIndex], 'Apple', 30).blocked[0], 'A')
+})
 test('Habet: three lost lives put a player out and turns get shorter as lives run out', () => {
   let game = playing(3)
   assert.equal(expireHabet(game, 15000), game, "the turn waits out the grace period")
