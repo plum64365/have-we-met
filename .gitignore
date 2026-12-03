@@ -11,3 +11,4 @@ supabase/.branches
 
 # Preview screenshots (npm run shots)
 screenshots
+*.tsbuildinfo
