@@ -5,7 +5,6 @@
 // - /preview                 index of every screen
 // - /preview?s=<id>          one screen inside the review toolbar (← / → to step through)
 // - /preview?s=<id>&bare=1   the screen alone, as the toolbar's frame and the screenshot script load it
-// - /preview?host=<x>, /preview?phone=<x>  the original links, still supported
 //
 // Supabase is replaced by an in-memory fake (src/preview/mockSupabase.ts), so pages that load
 // data render it and nothing clicked here reaches the real project.
@@ -317,34 +316,12 @@ const SCREENS: Screen[] = [
   { id: 'wizard-missing', group: 'Wizard console', label: 'Wizard: unknown room', device: 'desktop', source: 'src/pages/Wizard.tsx', ...page(`/wizard/${CODES.missing}`) },
 ]
 
-// Original preview links: /preview?host=<x> and /preview?phone=<x>.
-const LEGACY: Record<string, string> = {
-  'host:lobby': 'host-lobby',
-  'host:building': 'host-building',
-  'host:common': 'host-common',
-  'host:away': 'host-away',
-  'host:tier': 'host-tier',
-  'host:tierdone': 'host-tierdone',
-  'host:real': 'host-real',
-  'host:hangout': 'host-hangout',
-  'phone:join': 'phone-join',
-  'phone:quiz': 'phone-quiz',
-  'phone:done': 'phone-done',
-  'phone:scribe': 'phone-scribe',
-  'phone:waiting': 'phone-waiting',
-}
-
 const byId = new Map(SCREENS.map((s) => [s.id, s]))
 
 function screenFromUrl(): Screen | undefined {
   const params = new URLSearchParams(window.location.search)
   const s = params.get('s')
-  if (s) return byId.get(s)
-  for (const kind of ['host', 'phone']) {
-    const value = params.get(kind)
-    if (value) return byId.get(LEGACY[`${kind}:${value}`])
-  }
-  return undefined
+  return s ? byId.get(s) : undefined
 }
 
 const bare = new URLSearchParams(window.location.search).get('bare') === '1'
