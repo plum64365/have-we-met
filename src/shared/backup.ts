@@ -5,11 +5,11 @@ import {
   CAMPUS_QUESTIONS,
   campusThemeQuestion,
   exploresCampus,
-  introductionThemes,
+  answerThemes,
   themeQuestion,
 } from './experience.ts'
 import type { EventContext } from './experience.ts'
-import { realTalkQuestionsPerLevel } from './quiz.ts'
+import { REALTALK_QUESTIONS_PER_LEVEL } from './quiz.ts'
 import { REAL_TALK_QUESTIONS } from './question-bank.ts'
 import { REALTALK_LEVELS } from './types.ts'
 import type { BackupCategory, BackupContent, GameContent, Spot } from './types.ts'
@@ -139,7 +139,7 @@ export function buildBackupContent(
   const counts = interestCounts(players)
   const topCount = counts.find((c) => c.interest === top.interest)?.count ?? 0
   const campus = exploresCampus(options.room)
-  const themes = introductionThemes(players, options.room)
+  const themes = answerThemes(players, options.room)
   const majority = biggestMajority(players)
 
   const reasonParts: string[] = []
@@ -159,7 +159,7 @@ export function buildBackupContent(
       ...rotate(REAL_TALK_QUESTIONS[level], seed),
       ...rotate(backup.general.realtalk[level], seed),
     ])
-    realtalk[level] = pool.slice(0, realTalkQuestionsPerLevel(total))
+    realtalk[level] = pool.slice(0, REALTALK_QUESTIONS_PER_LEVEL)
   }
 
   const spot = rankHangoutSpots(players, spots, options.room)[0]

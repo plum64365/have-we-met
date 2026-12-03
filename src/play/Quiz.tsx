@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { IconCheck, IconEyes, IconMic, IconPin } from '../components/ui.tsx'
-import { INTRODUCTION_PREFIX, introductionFor, quizForContext } from '../shared/experience.ts'
+import { INTRODUCTION_PREFIX, quizForContext } from '../shared/experience.ts'
 import type { EventContext } from '../shared/experience.ts'
 import { useSpeech } from '../hooks/useSpeech.ts'
 import { useDraft, saveError } from '../lib/drafts.ts'
@@ -88,7 +88,7 @@ export function Quiz({
           <InterestsStep
             player={draft}
             draftKey={draftKey}
-            onNext={(interests, bio) => save({ interests, voice_text: INTRODUCTION_PREFIX + bio }, 1)}
+            onNext={(interests) => save({ interests, voice_text: INTRODUCTION_PREFIX }, 1)}
           />
         )}
         {step >= 1 && step <= 3 && (
@@ -96,7 +96,6 @@ export function Quiz({
             key={question.id}
             draftKey={`${draftKey}.${question.id}`}
             question={question}
-            number={step}
             answer={voiceAnswersFor(draft).find((a) => a.question_id === question.id)?.answer ?? ''}
             onNext={answerVoice}
             onBack={() => setStep(step - 1)}
@@ -120,7 +119,6 @@ export function Quiz({
           />
         )}
       </fieldset>
-      <p className="hint">Unfinished answers are kept on this browser. Next saves them for your room.</p>
       {saving && (
         <p className="hint" role="status">
           Saving…
@@ -142,14 +140,10 @@ function InterestsStep({
 }: {
   player: PlayerRow
   draftKey: string
-  onNext: (interests: string[], bio: string) => void
+  onNext: (interests: string[]) => void
 }) {
-  const [data, setData, draftSaved] = useDraft(`${draftKey}.interests`, {
-    picked: player.interests,
-    bio: introductionFor(player),
-  })
-  const { picked, bio } = data
-  const setBio = (bio: string) => setData({ ...data, bio })
+  const [data, setData, draftSaved] = useDraft(`${draftKey}.interests`, { picked: player.interests })
+  const { picked } = data
   const atMax = picked.length >= MAX_INTERESTS
 
   const toggle = (interest: string) =>
@@ -165,8 +159,8 @@ function InterestsStep({
   return (
     <div className="card pad step">
       <h1>What are you into?</h1>
-      <p className="hint" aria-live="polite">
-        Pick {MIN_INTERESTS} to {MAX_INTERESTS}. {picked.length} picked{atMax ? ' (that is the max)' : ''}.
+      <p className="hint">
+        Pick {MIN_INTERESTS} to {MAX_INTERESTS}.
       </p>
       <div className="interest-grid" role="group" aria-label="Interests">
         {INTERESTS.map((interest) => {
@@ -185,28 +179,13 @@ function InterestsStep({
           )
         })}
       </div>
-      <label className="field">
-        A little about you <span className="hint">Optional</span>
-        <textarea
-          className="input"
-          value={bio}
-          onChange={(e) => setBio(e.target.value)}
-          maxLength={380}
-          rows={3}
-          placeholder="What are you hoping to find here? Tell us about your interests, being new to campus, or something you would like to try."
-        />
-      </label>
       {!draftSaved && (
         <p className="hint">This browser could not keep your selections. Press Next to save them.</p>
       )}
-      <p className="hint">
-        Your introduction helps tailor the game and is shared with your room. It is never added to public
-        stories automatically.
-      </p>
       <button
         className="btn btn-big"
         disabled={picked.length < MIN_INTERESTS}
-        onClick={() => onNext(picked, bio.trim())}
+        onClick={() => onNext(picked)}
       >
         Next
       </button>
@@ -217,112 +196,92 @@ function InterestsStep({
 function VoiceStep({
   draftKey,
   question,
-  number,
   answer,
   onNext,
   onBack,
 }: {
   draftKey: string
   question: VoiceQuestion
-  number: number
   answer: string
   onNext: (text: string) => void
   onBack: () => void
 }) {
   const [text, setText, draftSaved] = useDraft(draftKey, answer)
   const [interim, setInterim] = useState('')
-  const [typing, setTyping] = useState(false)
   const base = useRef('')
-  const box = useRef<HTMLTextAreaElement>(null)
 
   const speech = useSpeech((finalText, interimText) => {
     setText(`${base.current} ${finalText}`.trim().slice(0, 400))
     setInterim(interimText)
   })
 
-  // No speech support, or it failed: go straight to typing.
-  const useTyping = typing || !speech.supported || speech.failure !== null
+  // No speech support, or it failed: the box below is the only way to answer.
+  const voice = speech.supported && speech.failure === null
   useEffect(() => {
     if (!speech.listening) setInterim('')
   }, [speech.listening])
 
-  const hold = () => {
+  const toggle = () => {
+    if (speech.listening) {
+      speech.stop()
+      return
+    }
     base.current = text
     speech.start()
   }
 
+  // Stop the mic and keep any words still mid-sentence, so nothing said is lost.
+  const finish = () => {
+    if (speech.listening) speech.stop()
+    return `${text} ${interim}`.trim().slice(0, 400)
+  }
+
   return (
     <div className="card pad step">
-      <p className="hint">Speaking question {number} of 3 · Speak, type, or pass</p>
       <h1>{question.prompt}</h1>
+      <p className="hint">A sentence or two is plenty.</p>
 
-      {!useTyping && (
+      {voice && (
         <>
           <button
             type="button"
             className={`talk ${speech.listening ? 'on' : ''}`}
             aria-pressed={speech.listening}
-            onPointerDown={(e) => {
-              e.currentTarget.setPointerCapture(e.pointerId)
-              hold()
-            }}
-            onPointerUp={speech.stop}
-            onPointerCancel={speech.stop}
-            onKeyDown={(e) => {
-              if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) {
-                e.preventDefault()
-                hold()
-              }
-            }}
-            onKeyUp={(e) => {
-              if (e.key === ' ' || e.key === 'Enter') speech.stop()
-            }}
-            onContextMenu={(e) => e.preventDefault()}
+            onClick={toggle}
           >
             <IconMic size={44} />
-            <span>{speech.listening ? 'Listening… let go when done' : 'Hold to talk'}</span>
+            <span>{speech.listening ? 'Listening… tap to stop' : 'Tap to talk'}</span>
           </button>
           <p className="interim" aria-live="polite">
-            {interim || (text ? '' : 'A sentence or two is plenty.')}
+            {interim}
           </p>
         </>
       )}
 
       {!draftSaved && <p className="hint">This browser could not keep this answer. Press Next to save it.</p>}
-      {speech.failure && !typing && <p className="hint">{speech.failure} Typing works just as well.</p>}
+      {speech.failure && <p className="hint">{speech.failure} Typing works just as well.</p>}
       {!speech.supported && (
         <p className="hint">Voice is not available in this browser, so type your answer.</p>
       )}
 
       <label className="field">
-        <span>{useTyping ? 'Your answer' : 'What we heard (tap to fix it)'}</span>
+        <span>Your answer:</span>
         <textarea
-          ref={box}
           className="input textarea"
           value={text}
           onChange={(e) => setText(e.target.value.slice(0, 400))}
+          // Typing while the mic is on would be overwritten by the next words heard.
+          onFocus={() => {
+            if (speech.listening) setText(finish())
+          }}
           rows={4}
           maxLength={400}
-          placeholder={useTyping ? 'Type a sentence or two…' : 'Your words show up here'}
+          placeholder="Type a sentence or two…"
         />
       </label>
 
-      {!useTyping && (
-        <button
-          type="button"
-          className="link-btn"
-          onClick={() => {
-            speech.stop()
-            setTyping(true)
-            setTimeout(() => box.current?.focus(), 0)
-          }}
-        >
-          Rather type it?
-        </button>
-      )}
-
-      <button className="btn btn-big" disabled={speech.listening} onClick={() => onNext(text.trim())}>
-        {text.trim() ? 'Next' : 'Skip this one'}
+      <button className="btn btn-big" onClick={() => onNext(finish())}>
+        {text.trim() || interim ? 'Next' : 'Skip this one'}
       </button>
       <button type="button" className="link-btn" onClick={onBack}>
         Back

@@ -1,7 +1,7 @@
 // Shared so prompt context can be verified without making a model request.
 import { CAMPUS_QUESTIONS, exploresCampus } from './experience.ts'
 import type { EventContext } from './experience.ts'
-import { realTalkQuestionsPerLevel } from './quiz.ts'
+import { REALTALK_QUESTIONS_PER_LEVEL } from './quiz.ts'
 import { groupProfile } from './profile.ts'
 import type { PlayerLite } from './profile.ts'
 import { hangoutForSpot, matchingPlayers } from './hangout.ts'
@@ -18,7 +18,7 @@ Rules you must follow:
 - Tier List example: for Music + Going out, "What matters most at a campus concert?" with Song choice, Sound quality, Good friends, Short lines, Open space, Cheap snacks, Crowd energy, Easy exit. Counts in the reason must come from the supplied data.
 - Real Talk: write the requested number of distinct questions per level, with varied subjects and openings. Light asks for a concrete pick that can be answered in a sentence. Real invites a small story, decision or change of mind. Deep asks what matters to someone and lets them choose how much to share. Keep every question comfortable in a classroom. No trauma, family conflict, romance or health.
 - Event context: use the host's group description to shape Tier List, every Real Talk level, and the final activity. For campus_exploration, make questions about discovering UC San Diego, meeting classmates, finding shared interests on campus, and making a next plan. Ask questions newcomers can answer without already knowing campus. Use only listed campus destinations.
-- Personal introductions: use the players' own descriptions with their selected interests and voice answers. Incorporate at least two distinct usable themes from introductions or voice answers when available. Let the whole group answer. Preserve hypothetical context and avoid assuming a student's background or personality.
+- Personal themes: use the players' selected interests and voice answers. Incorporate at least two distinct usable themes from voice answers when available. Let the whole group answer. Preserve hypothetical context and avoid assuming a student's background or personality.
 - Voice answers: each answer includes its original question. Preserve that context, especially hypotheticals. When a usable, classroom-safe detail is present, base at least one Real Talk question on that detail, phrased so anyone at the table can answer. Leave the speaker unnamed. Do not quote or expose a private detail. If answers are empty or unsuitable, use interests and the example bank.
 - Voice example: question "What would you teach?", answer "Making dumplings with friends" can become "What is something you would enjoy learning around a table with other people?" It does not establish that the player teaches cooking. A hypothetical wish to visit Japan does not establish that someone has visited Japan.
 - Use the example bank as guidance for depth and tone. Adapt to the group instead of repeating the same examples across every level.
@@ -35,7 +35,7 @@ export function userPrompt(
   room?: EventContext,
 ): string {
   const campus = exploresCampus(room)
-  const count = realTalkQuestionsPerLevel(players.length)
+  const count = REALTALK_QUESTIONS_PER_LEVEL
   const profile = groupProfile(players, nameOf)
   const spots = rankedSpots.map((s) => ({
     id: s.id,

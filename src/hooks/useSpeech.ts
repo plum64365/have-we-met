@@ -42,8 +42,8 @@ export interface Speech {
 }
 
 /**
- * Hold-to-talk speech recognition. `onText(finalText, interimText)` is called as words
- * arrive for the current hold. Failures that will not fix themselves (no permission,
+ * Tap-to-talk speech recognition: `start` turns the mic on and it stays on until `stop`.
+ * `onText(finalText, interimText)` is called as words arrive for the current turn. Failures that will not fix themselves (no permission,
  * iPhone with Siri and Dictation off, no speech service) are reported through `failure`
  * so the caller can switch to the typing fallback.
  */
@@ -52,6 +52,7 @@ export function useSpeech(onText: (finalText: string, interimText: string) => vo
   const [listening, setListening] = useState(false)
   const [failure, setFailure] = useState<string | null>(null)
   const rec = useRef<SpeechRec | null>(null)
+  /** True from `start` until `stop`: the mic should stay on through pauses. */
   const holding = useRef(false)
   const finals = useRef('')
   const onTextRef = useRef(onText)
@@ -63,7 +64,7 @@ export function useSpeech(onText: (finalText: string, interimText: string) => vo
     if (!Recognition) return
     const r = new Recognition()
     r.lang = 'en-US'
-    // Single-utterance mode, restarted while the button is held. Continuous mode repeats
+    // Single-utterance mode, restarted until the user taps stop. Continuous mode repeats
     // words on some Android phones.
     r.continuous = false
     r.interimResults = true
@@ -88,7 +89,7 @@ export function useSpeech(onText: (finalText: string, interimText: string) => vo
       )
     }
     r.onend = () => {
-      // The recognizer stops by itself after a pause. Keep going while the button is held.
+      // The recognizer stops by itself after a pause. Keep going until the user taps stop.
       if (holding.current) {
         try {
           r.start()

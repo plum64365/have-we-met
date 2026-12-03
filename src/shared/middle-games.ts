@@ -19,6 +19,7 @@ export function selectMiddleGame(
       const short = players.filter(
         (player) => player.this_or_that.games === 'b' || player.this_or_that.learning === 'b',
       ).length
+      const long = players.filter((player) => player.this_or_that.games === 'a').length
       const cooperative = players.filter(
         (player) => player.this_or_that['group-activity'] === 'a' || player.this_or_that.learning === 'a',
       ).length
@@ -26,7 +27,7 @@ export function selectMiddleGame(
       if (game.id === 'habet') score += short * 2
       if (game.id === 'wavelength') score += players.length * 0.5 + cooperative * 2
       if (game.id === 'imposter')
-        score = shared && shared.count >= Math.ceil(players.length * 0.6) ? score + shared.count * 2 : -1
+        score = shared && shared.count >= Math.ceil(players.length * 0.6) ? score + shared.count * 2 + long * 2 : -1
       return { game, score, matches, shared }
     })
     .filter((entry) => entry.score >= 0)

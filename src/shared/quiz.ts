@@ -115,6 +115,8 @@ export const THIS_OR_THAT: ThisOrThat[] = [
   },
 ]
 
+export const REQUIRED_THIS_OR_THAT = 'games'
+
 export interface QuizSelection {
   voice: VoiceQuestion[]
   thisOrThat: ThisOrThat[]
@@ -129,8 +131,12 @@ export function quizForRound(roomId: string, round: number): QuizSelection {
     const pool = VOICE_QUESTIONS.filter((q) => q.category === category)
     return pool[((seed % pool.length) + offset) % pool.length]
   })
-  const start = ((seed % THIS_OR_THAT.length) + offset * 5) % THIS_OR_THAT.length
-  const thisOrThat = Array.from({ length: 5 }, (_, i) => THIS_OR_THAT[(start + i) % THIS_OR_THAT.length])
+  // The game-length question is always asked because it steers the middle game choice.
+  const required = THIS_OR_THAT.find((q) => q.key === REQUIRED_THIS_OR_THAT)!
+  const rest = THIS_OR_THAT.filter((q) => q !== required)
+  const start = ((seed % rest.length) + offset * 4) % rest.length
+  const thisOrThat = Array.from({ length: 4 }, (_, i) => rest[(start + i) % rest.length])
+  thisOrThat.splice((seed + offset) % 5, 0, required)
   return { voice, thisOrThat }
 }
 
@@ -158,8 +164,4 @@ export function canStartGame(players: PlayerRow[], round: number): boolean {
   )
 }
 
-export function realTalkQuestionsPerLevel(playerCount: number): number {
-  // Keep the existing call signature; discussion length no longer grows with the group.
-  void playerCount
-  return 2
-}
+export const REALTALK_QUESTIONS_PER_LEVEL = 2

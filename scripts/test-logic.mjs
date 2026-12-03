@@ -10,10 +10,10 @@ import { aiNames, funFacts, groupProfile, interestCounts, strongestPairs } from 
 import { hangoutForSpot, matchingPlayers, rankHangoutSpots } from '../src/shared/hangout.ts'
 import { userPrompt } from '../src/shared/prompts.ts'
 import { VOICE_QUESTIONS } from '../src/shared/question-bank.ts'
-import { INTERESTS, MAX_PLAYERS, canStartGame, realTalkQuestionsPerLevel, quizComplete, quizForRound, voiceAnswersFor } from '../src/shared/quiz.ts'
+import { INTERESTS, MAX_PLAYERS, canStartGame, REALTALK_QUESTIONS_PER_LEVEL, quizComplete, quizForRound, voiceAnswersFor } from '../src/shared/quiz.ts'
 import { calendarForPlan, inviteUrl } from '../src/shared/community.ts'
 import { contextualRoom } from '../src/shared/contextual.ts'
-import { CAMPUS_QUESTIONS, exploresCampus, INTRODUCTION_PREFIX, introductionFor, introductionThemes, quizForContext } from '../src/shared/experience.ts'
+import { CAMPUS_QUESTIONS, exploresCampus, INTRODUCTION_PREFIX, answerThemes, quizForContext } from '../src/shared/experience.ts'
 import { GAME_CATALOG, middleChoice, middleSeed, partyClue, partyGuess, partyNextClue, partyVote, privatePartyCard, selectMiddleGame, startParty } from '../src/shared/middle-games.ts'
 import { acceptHabet, expireHabet, habetSeconds, passHabet, pauseHabet, startHabet } from '../src/shared/habet.ts'
 import { gameMusicActive } from '../src/shared/music.ts'
@@ -65,7 +65,7 @@ function makeRoom(players, quick = true) {
   }
 }
 
-const ctxFor = (players) => ({ playerNames: players.map((p) => p.name), spotIds: SPOTS.map((s) => s.id), questionsPerLevel: realTalkQuestionsPerLevel(players.length) })
+const ctxFor = (players) => ({ playerNames: players.map((p) => p.name), spotIds: SPOTS.map((s) => s.id), questionsPerLevel: REALTALK_QUESTIONS_PER_LEVEL })
 
 console.log('Static content')
 test('every interest has a complete backup category', () => {
@@ -98,7 +98,7 @@ for (const n of [2, 3, 6, 10, 12]) {
     const result = validateContent(content, ctxFor(players))
     assert.ok(result.ok, result.error)
     assert.deepEqual(content.wit, [])
-    assert.equal(realTalkSequence(content).length, realTalkQuestionsPerLevel(n) * 3)
+    assert.equal(realTalkSequence(content).length, REALTALK_QUESTIONS_PER_LEVEL * 3)
     assert.ok(content.fun_facts.length >= 2)
   })
 }
@@ -166,7 +166,12 @@ test('all players get stable questions and six rounds exhaust each speaking pool
   for (let category = 0; category < 3; category++) {
     assert.equal(new Set(rounds.map((q) => q.voice[category].id)).size, 6)
   }
-  assert.equal(new Set(rounds.slice(0, 3).flatMap((q) => q.thisOrThat.map((t) => t.key))).size, 15)
+  assert.equal(new Set(rounds.slice(0, 4).flatMap((q) => q.thisOrThat.map((t) => t.key))).size, 15)
+  for (const round of rounds) {
+    assert.equal(round.thisOrThat.length, 5)
+    assert.equal(new Set(round.thisOrThat.map((t) => t.key)).size, 5)
+    assert.ok(round.thisOrThat.some((t) => t.key === 'games'))
+  }
   assert.equal(new Set(VOICE_QUESTIONS.map((q) => q.id)).size, VOICE_QUESTIONS.length)
 })
 test('legacy voice answers keep their question and passes differ from unanswered questions', () => {
@@ -322,17 +327,16 @@ test('campus speaking questions rotate through six rounds and preserve three voi
   assert.equal(sets[0].thisOrThat.length, 5)
   assert.deepEqual(quizForContext('room-1', 1, {}), quizForRound('room-1', 1))
 })
-test('personal introductions use the existing text field and preserve speaking question context', () => {
-  const player = { ...makePlayers(1)[0], voice_text: INTRODUCTION_PREFIX + 'I hope to learn coding and find a reading group.', voice_answers: [] }
-  assert.equal(introductionFor(player), 'I hope to learn coding and find a reading group.')
-  assert.deepEqual(voiceAnswersFor(player), [])
-  assert.deepEqual(introductionThemes([player]), ['Books', 'Tech'])
-  assert.equal(groupProfile([player]).players[0].introduction, introductionFor(player))
-  assert.equal(introductionFor({ ...player, voice_text: 'An older voice response' }), '')
-  assert.equal(introductionThemes([player], { description: 'A group for music' })[0], 'Music')
+const answered = (answer) => ({ voice_text: INTRODUCTION_PREFIX, voice_answers: [{ question_id: 'q', question: 'What would you try?', answer }] })
+test('voice answers set discussion themes and the interests marker is not an answer', () => {
+  const player = { ...makePlayers(1)[0], ...answered('I hope to learn coding and find a reading group.') }
+  assert.deepEqual(answerThemes([player]), ['Books', 'Tech'])
+  assert.deepEqual(voiceAnswersFor({ ...player, voice_answers: [] }), [])
+  assert.equal('introduction' in groupProfile([player]).players[0], false)
+  assert.equal(answerThemes([player], { description: 'A group for music' })[0], 'Music')
 })
 test('new-student sessions tailor every level and choose a three-step on-campus task', () => {
-  const players = makePlayers(12).map((player) => ({ ...player, voice_text: INTRODUCTION_PREFIX + 'I would like to find a music group', voice_answers: [] }))
+  const players = makePlayers(12).map((player) => ({ ...player, ...answered('I would like to find a music group') }))
   const room = { ...makeRoom(players), description: 'We are first-year students exploring campus', round: 2 }
   const tailored = contextualRoom(room, players, BACKUP, SPOTS)
   assert.equal(room.content.campus_task, undefined, 'the stored game was not mutated')
@@ -348,8 +352,8 @@ test('new-student sessions tailor every level and choose a three-step on-campus 
   assert.equal(validateContent(tailored.content, ctxFor(players)).ok, true)
   assert.deepEqual(contextualRoom(tailored, players, BACKUP, SPOTS).content, tailored.content)
 })
-test('general groups keep generated content while introductions inform their discussion', () => {
-  const players = makePlayers(3).map((player) => ({ ...player, voice_text: INTRODUCTION_PREFIX + 'I am curious about photography.', voice_answers: [] }))
+test('general groups keep generated content while voice answers inform their discussion', () => {
+  const players = makePlayers(3).map((player) => ({ ...player, ...answered('I am curious about photography.') }))
   const room = makeRoom(players)
   const tailored = contextualRoom(room, players, BACKUP, SPOTS)
   assert.deepEqual(tailored.content.tierlist, room.content.tierlist)
@@ -421,6 +425,8 @@ test('the catalog selects Habet, Wavelength, or Imposter using actual group answ
   assert.equal(selectMiddleGame(group(['Gaming', 'Anime', 'Tech'], {}), room).id, 'imposter')
   assert.notEqual(selectMiddleGame(group(['Gaming', 'Anime', 'Tech'], {}).slice(0, 2), room).id, 'imposter')
   assert.equal(selectMiddleGame(group([], {}), room).id, 'wavelength')
+  assert.equal(selectMiddleGame(group(['Travel', 'Books'], { learning: 'a' }), room).id, 'wavelength')
+  assert.equal(selectMiddleGame(group(['Travel', 'Books'], { learning: 'a', games: 'a' }), room).id, 'imposter')
 })
 test('game catalog and choice are saved in existing room state and survive later profile changes', () => {
   const players = makePlayers(6)

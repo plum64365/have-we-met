@@ -1,4 +1,4 @@
-import { exploresCampus, introductionThemes } from './experience.ts'
+import { exploresCampus, answerThemes } from './experience.ts'
 import type { EventContext } from './experience.ts'
 import { interestCounts } from './profile.ts'
 import type { PlayerLite } from './profile.ts'
@@ -13,7 +13,7 @@ export function rankHangoutSpots(players: PlayerLite[], nearbySpots: Spot[], roo
   const candidates = exploresCampus(room)
     ? nearbySpots.filter((spot) => spot.on_campus && spot.exploration_steps?.length === 3)
     : nearbySpots
-  const themes = introductionThemes(players, room)
+  const themes = answerThemes(players, room)
   const descriptionFit = (spot: Spot) => themes.filter((theme) => spot.good_for.includes(theme)).length
   return [...candidates].sort(
     (a, b) =>

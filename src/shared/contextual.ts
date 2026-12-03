@@ -1,5 +1,5 @@
 import { buildBackupContent } from './backup.ts'
-import { exploresCampus, introductionThemes, themeQuestion } from './experience.ts'
+import { exploresCampus, answerThemes, themeQuestion } from './experience.ts'
 import { rankSpots } from './geo.ts'
 import type { BackupContent, PlayerRow, RoomRow, Spot } from './types.ts'
 
@@ -34,7 +34,7 @@ export function contextualRoom(
       },
     }
   }
-  const themes = introductionThemes(players, room)
+  const themes = answerThemes(players, room)
   const realtalk = { ...content.realtalk }
   for (const level of ['light', 'real', 'deep'] as const) {
     const tailored = themes.slice(0, 1).map((theme) => themeQuestion(theme)[level])

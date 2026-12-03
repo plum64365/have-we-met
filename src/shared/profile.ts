@@ -1,4 +1,3 @@
-import { introductionFor } from './experience.ts'
 import { INTERESTS, THIS_OR_THAT, voiceAnswersFor } from './quiz.ts'
 import type { PlayerRow } from './types.ts'
 
@@ -164,7 +163,6 @@ export function groupProfile(players: PlayerLite[], aiName: (p: PlayerLite) => s
     players: players.map((p) => ({
       name: aiName(p),
       interests: p.interests ?? [],
-      introduction: introductionFor(p),
       picks: THIS_OR_THAT.filter((q) => p.this_or_that?.[q.key]).map((q) => q[p.this_or_that[q.key]].label),
       voice_answers: voiceAnswersFor(p)
         .filter((v) => v.answer.trim())

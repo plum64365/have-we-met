@@ -3,12 +3,8 @@ import type { VoiceQuestion } from './question-bank.ts'
 import type { PlayerRow, RoomRow } from './types.ts'
 
 export type EventContext = Pick<RoomRow, 'title' | 'description'>
+/** Stored in voice_text to mark this round's interests step as saved (interests carry across rounds). */
 export const INTRODUCTION_PREFIX = 'Introduction: '
-export function introductionFor(player: Pick<PlayerRow, 'voice_text' | 'voice_answers'>): string {
-  return player.voice_text?.startsWith(INTRODUCTION_PREFIX)
-    ? player.voice_text.slice(INTRODUCTION_PREFIX.length).trim().slice(0, 380)
-    : ''
-}
 
 export function exploresCampus(room?: EventContext): boolean {
   const text = `${room?.title ?? ''} ${room?.description ?? ''}`
@@ -70,13 +66,11 @@ const THEME_WORDS: Record<string, RegExp> = {
 }
 
 /** Topic hints for neutral questions, never facts or personality labels about a player. */
-export function introductionThemes(
+export function answerThemes(
   players: Pick<PlayerRow, 'voice_text' | 'voice_answers'>[],
   room?: EventContext,
 ): string[] {
-  const texts = players.map((player) =>
-    [introductionFor(player), ...voiceAnswersFor(player).map((answer) => answer.answer)].join(' '),
-  )
+  const texts = players.map((player) => voiceAnswersFor(player).map((answer) => answer.answer).join(' '))
   const context = `${room?.title ?? ''} ${room?.description ?? ''}`
   return Object.entries(THEME_WORDS)
     .map(([theme, pattern]) => ({
