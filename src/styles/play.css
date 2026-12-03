@@ -596,3 +596,105 @@ body[data-theme='pink'] .phone-top {
     opacity: 0;
   }
 }
+
+/* Habet results */
+.habet-phone-done {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+.habet-phone-champ {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 16px;
+  background: var(--yellow);
+  border: var(--outline-thin);
+  border-radius: 16px;
+}
+.habet-phone-champ h1 {
+  font-size: 40px;
+}
+.habet-phone-champ .habet-lives {
+  color: var(--pink);
+  font-size: 24px;
+}
+.habet-phone-place {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.habet-phone-medal {
+  display: grid;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  border: var(--outline);
+  background: var(--white);
+  font-family: var(--font-head);
+  font-size: 30px;
+}
+.habet-phone-medal.silver {
+  background: var(--silver);
+}
+.habet-phone-medal.bronze {
+  background: var(--bronze);
+}
+.habet-phone-winner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 800;
+}
+.habet-phone-awards {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+.habet-phone-awards li {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border: var(--outline-thin);
+  border-radius: 12px;
+  background: var(--white);
+  overflow-wrap: anywhere;
+}
+.habet-phone-awards li.mine.habet-award-fastest {
+  background: var(--cyan);
+}
+.habet-phone-awards li.mine.habet-award-closest {
+  background: var(--orange);
+}
+.habet-phone-awards li.mine.habet-award-most {
+  background: var(--green);
+}
+.habet-phone-award-title {
+  font-family: var(--font-head);
+  font-size: 20px;
+}
+.habet-phone-mine-list ul {
+  list-style: none;
+  padding: 0;
+  margin: 6px 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+}
+.habet-phone-mine-list li {
+  padding: 4px 12px;
+  border: var(--outline-thin);
+  border-radius: 999px;
+  font-weight: 800;
+}

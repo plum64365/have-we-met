@@ -65,14 +65,14 @@ export const habetPlaying: HabetState = {
   lives: Object.fromEntries(ids.map((id, i) => [id, i >= 9 ? 0 : [3, 2, 3, 1, 3, 2, 3, 1, 2][i]])),
   blocked: ['B', 'D', 'M', 'P', 'R', 'S', 'T'],
   answers: [
-    { player_id: 'p4', text: 'Dumplings', letter: 'D' },
-    { player_id: 'p5', text: 'Mochi', letter: 'M' },
-    { player_id: 'p6', text: 'Pizza', letter: 'P' },
-    { player_id: 'p7', text: 'Lasagna but cold', letter: 'L', struck: true },
-    { player_id: 'p8', text: 'Boba', letter: 'B' },
-    { player_id: 'p0', text: 'Ramen', letter: 'R' },
-    { player_id: 'p1', text: 'Sushi', letter: 'S' },
-    { player_id: 'p2', text: 'Tacos', letter: 'T' },
+    { player_id: 'p4', text: 'Dumplings', letter: 'D', ms: 6200, left_ms: 5800 },
+    { player_id: 'p5', text: 'Mochi', letter: 'M', ms: 3100, left_ms: 8900 },
+    { player_id: 'p6', text: 'Pizza', letter: 'P', ms: 2400, left_ms: 9600 },
+    { player_id: 'p7', text: 'Lasagna but cold', letter: 'L', ms: 9800, left_ms: 2200, struck: true },
+    { player_id: 'p8', text: 'Boba', letter: 'B', ms: 1900, left_ms: 10100 },
+    { player_id: 'p0', text: 'Ramen', letter: 'R', ms: 4300, left_ms: 7700 },
+    { player_id: 'p1', text: 'Sushi', letter: 'S', ms: 5200, left_ms: 6800 },
+    { player_id: 'p2', text: 'Tacos', letter: 'T', ms: 7000, left_ms: 5000 },
   ],
   turn: 12,
   // Longer than a real turn so there is time to look at the screen.
@@ -102,7 +102,17 @@ export const habetStruck: HabetState = {
   challenge: undefined,
   last_loss: { player_id: 'p2', reason: 'struck', turn: 12 },
 }
-export const habetDone: HabetState = { ...habetPlaying, status: 'complete', winners: ['p0', 'p3'], challenge: undefined }
+/** p0 outlasted everyone; the rest went out in id order. */
+export const habetDone: HabetState = {
+  ...habetPlaying,
+  status: 'complete',
+  remaining: ['p0'],
+  eliminated: ids.slice(1),
+  lives: Object.fromEntries(ids.map((id) => [id, id === 'p0' ? 2 : 0])),
+  answers: [...habetPlaying.answers, { player_id: 'p0', text: 'Kimchi', letter: 'K', ms: 3600, left_ms: 6400 }, { player_id: 'p0', text: 'Arepas', letter: 'A', ms: 5100, left_ms: 400 }],
+  winners: ['p0'],
+  challenge: undefined,
+}
 
 export const middleWavelength: MiddleChoice = {
   id: 'wavelength',

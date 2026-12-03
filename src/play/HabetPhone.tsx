@@ -9,8 +9,10 @@ import {
   challengeHabet,
   currentHabetPlayer,
   habetChallengeCount,
+  habetAwards,
   habetChallenged,
   habetProblem,
+  habetStandings,
   passHabet,
   submitHabet,
 } from '../shared/habet.ts'
@@ -21,6 +23,12 @@ interface Props {
   players: PlayerRow[]
   player: PlayerRow
 }
+
+const ordinal = (n: number) => {
+  const tail = n % 100 >= 11 && n % 100 <= 13 ? 'th' : ({ 1: 'st', 2: 'nd', 3: 'rd' } as Record<number, string>)[n % 10] ?? 'th'
+  return `${n}${tail}`
+}
+const MEDAL = ['gold', 'silver', 'bronze']
 
 const LOSS = { time: 'Time ran out', pass: 'You passed', struck: 'The group said your answer didn’t count' } as const
 
@@ -110,11 +118,60 @@ export function HabetPhone({ room, players, player }: Props) {
       </section>
     )
   } else if (game.status === 'complete') {
-    const winners = game.winners.map((id) => name(id)?.name).filter(Boolean)
+    const standings = habetStandings(game)
+    const place = standings.indexOf(me)
+    const winner = name(game.winners[0])
+    const awards = habetAwards(game)
+    const mine = game.answers.filter((a) => a.player_id === me && !a.struck)
     body = (
-      <section className="card pad step habet-phone-card">
-        <h1>{winners.length ? `${winners.join(' & ')} won!` : 'Round over'}</h1>
-        {answers(game.answers)}
+      <section className="card pad step habet-phone-card habet-phone-done">
+        {place === 0 ? (
+          <div className="habet-phone-champ">
+            <Blob color={player.avatar} size={110} />
+            <h1>You won!</h1>
+            <p>
+              <Lives count={lives} /> to spare
+            </p>
+          </div>
+        ) : (
+          <>
+            <div className="habet-phone-place">
+              <span className={`habet-phone-medal ${MEDAL[place] ?? ''}`}>{place >= 0 ? ordinal(place + 1) : '–'}</span>
+              <h1>{place >= 0 ? `You came ${ordinal(place + 1)} of ${standings.length}` : 'Round over'}</h1>
+            </div>
+            {winner && (
+              <p className="habet-phone-winner">
+                <Blob color={winner.avatar} size={32} /> {winner.name} won
+              </p>
+            )}
+          </>
+        )}
+        {awards.length > 0 && (
+          <ul className="habet-phone-awards" aria-label="Awards">
+            {awards.map((award) => (
+              <li key={award.id} className={`habet-award-${award.id} ${award.player_id === me ? 'mine' : ''}`}>
+                <span className="habet-phone-award-title">
+                  {award.player_id === me ? `You got ${award.title}!` : award.title}
+                </span>
+                <span>
+                  {award.player_id === me ? '' : `${name(award.player_id)?.name ?? 'Someone'} · `}
+                  {award.detail}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {mine.length > 0 && (
+          <div className="habet-phone-mine-list">
+            <p className="habet-phone-wait">Your answers</p>
+            <ul>
+              {mine.map((a) => (
+                <li key={a.letter + a.text}>{a.text}</li>
+              ))}
+            </ul>
+          </div>
+        )}
+        <p className="habet-phone-wait">Look up at the big screen for what's next.</p>
       </section>
     )
   } else if (current === me) {
@@ -193,7 +250,7 @@ export function HabetPhone({ room, players, player }: Props) {
 
   return (
     <div className="habet-phone">
-      <LetterBank game={game} lives={lives} />
+      {game.status !== 'complete' && <LetterBank game={game} lives={lives} />}
       {out && <p className="habet-phone-out">You’re out, but you can still vote</p>}
       {loss && game.status === 'playing' && (
         <p className="habet-phone-out habet-phone-loss">

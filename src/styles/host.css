@@ -721,8 +721,9 @@
   gap: 16px;
   align-items: center;
 }
-.habet-person h2 {
+.habet-person > div {
   flex: 1;
+  min-width: 0;
 }
 .habet-clock {
   display: grid;
@@ -730,9 +731,9 @@
   background: var(--yellow);
   border: var(--outline);
   border-radius: 50%;
-  width: 80px;
-  height: 80px;
-  font-size: 42px;
+  width: 96px;
+  height: 96px;
+  font-size: 50px;
   flex: none;
 }
 .habet-side {
@@ -847,13 +848,27 @@
   padding: 18px 48px;
 }
 .habet-judging {
+  container-type: inline-size;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
   background: #efe9ff;
-  border: var(--outline);
-  border-radius: var(--radius);
-  padding: 18px 20px 20px;
+  padding: 22px;
+}
+/* While a round is playing, the turn column is two cards stacked with the layout's own gap. */
+.habet-stack {
+  justify-content: flex-start;
+  gap: 30px;
+  overflow: visible;
+  min-height: 0;
+}
+.habet-stack > .habet-judging {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+.habet-judging-loss {
+  background: #ffe3ec;
 }
 .habet-judging-head {
   display: flex;
@@ -863,27 +878,30 @@
 }
 .habet-judging-label {
   font-weight: 900;
-  font-size: 18px;
+  font-size: 22px;
   letter-spacing: 0.5px;
   text-transform: uppercase;
 }
 .habet-by {
-  font-size: 20px;
-  padding: 4px 16px 4px 6px;
-  gap: 8px;
+  font-size: 24px;
+  padding: 4px 18px 4px 6px;
+  gap: 10px;
 }
 .habet-vote {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 16px;
 }
 .habet-vote .habet-tally {
   flex: none;
-  font-size: 20px;
+  font-size: 24px;
+}
+.habet-vote .habet-lives {
+  font-size: 30px;
 }
 .habet-meter {
   flex: 1;
-  height: 18px;
+  height: 24px;
   background: var(--white);
   border: var(--outline-thin);
   border-radius: 999px;
@@ -895,11 +913,13 @@
   background: var(--pink);
   transition: width 0.3s ease;
 }
+/* The answer takes the room between the label and the vote, and scales with the card's width. */
 .habet-said {
+  flex: 1;
   display: flex;
   align-items: center;
-  gap: 16px;
-  font-size: 52px !important;
+  gap: 0.3em;
+  font-size: clamp(48px, 11cqw, 104px) !important;
   font-weight: 900;
   line-height: 1.1 !important;
   overflow-wrap: anywhere;
@@ -908,30 +928,20 @@
   flex: none;
   display: grid;
   place-items: center;
-  width: 64px;
-  height: 64px;
+  width: 1.5em;
+  height: 1.5em;
   background: var(--yellow);
   border: var(--outline);
-  border-radius: 12px;
-  font-size: 40px;
+  border-radius: 0.25em;
+  font-size: 0.75em;
 }
 .habet-tally {
-  font-weight: 700;
-}
-.habet-wait {
   font-weight: 700;
 }
 .habet-lives {
   color: var(--pink);
   letter-spacing: 2px;
   font-size: 22px;
-}
-.habet-loss {
-  font-weight: 800;
-  background: var(--yellow);
-  border: var(--outline);
-  border-radius: 12px;
-  padding: 8px 12px;
 }
 .habet-players {
   list-style: none;
@@ -962,6 +972,143 @@
 }
 .habet-players .out {
   opacity: 0.4;
+}
+.habet-winner {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: safe center;
+  gap: 16px;
+}
+/* Smaller screens: shrink the winner so the whole card fits without scrolling. */
+@media (max-height: 800px) {
+  .habet-champ .blob {
+    width: 104px;
+    height: 104px;
+  }
+  .habet-turn .habet-champ h2 {
+    font-size: 64px;
+  }
+}
+.habet-champ {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+.habet-champ > div {
+  min-width: 0;
+}
+.habet-turn .habet-champ h2 {
+  font-size: clamp(56px, 6vw, 96px);
+  line-height: 1;
+}
+.habet-turn .habet-champ-lives {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-weight: 700;
+}
+.habet-champ-lives .habet-lives {
+  font-size: 34px;
+  color: var(--pink);
+}
+.habet-final {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.habet-awards-card {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.habet-awards {
+  flex: none;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 12px;
+}
+.habet-award {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 12px;
+  border: var(--outline-thin);
+  border-radius: 14px;
+  min-width: 0;
+}
+.habet-award .habet-judging-label {
+  font-size: 14px;
+  white-space: nowrap;
+}
+.habet-award-fastest {
+  background: var(--cyan);
+}
+.habet-award-closest {
+  background: var(--orange);
+}
+.habet-award-most {
+  background: var(--green);
+}
+.habet-award-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--font-head);
+  font-size: 24px;
+  min-width: 0;
+}
+.habet-award-detail {
+  font-weight: 700;
+  font-size: 16px;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+.habet-standings {
+  min-height: 0;
+  overflow-y: auto;
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-weight: 700;
+  font-size: 20px;
+}
+.habet-standings li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 2px 10px;
+  border-radius: 12px;
+}
+.habet-standings li.second,
+.habet-standings li.third {
+  border: var(--outline-thin);
+  font-size: 22px;
+}
+.habet-standings li.second {
+  background: var(--silver);
+}
+.habet-standings li.third {
+  background: var(--bronze);
+}
+.habet-standings li.first {
+  background: var(--yellow);
+  border: var(--outline-thin);
+  font-size: 26px;
+}
+.habet-place {
+  width: 1.6em;
+  text-align: center;
+  font-family: var(--font-head);
 }
 .habet .hint {
   font-size: 16px;
@@ -1038,12 +1185,7 @@
 .party-phone h2 {
   font-size: 28px;
 }
-.habet-winners {
-  max-height: 120px;
-  overflow: auto;
-}
-.party-main,
-.habet-turn {
+.party-main {
   min-height: 0;
   overflow-y: auto;
 }

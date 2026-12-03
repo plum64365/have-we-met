@@ -10,6 +10,9 @@
   --lilac: #c9a7ff;
   --ink: #1a1033;
   --white: #ffffff;
+  /* Podium places 2 and 3. */
+  --silver: #d3d8de;
+  --bronze: #e0a06b;
 
   --outline: 4px solid var(--ink);
   --outline-thin: 3px solid var(--ink);
