@@ -11,7 +11,8 @@
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test:logic": "node scripts/test-logic.mjs",
-    "links": "node scripts/test-links.mjs"
+    "links": "node scripts/test-links.mjs",
+    "shots": "npx -y --prefer-offline -p playwright node scripts/shoot-screens.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.0",
