@@ -14,7 +14,7 @@ interface Props {
 export function PhoneGame({ state, room, player }: Props) {
   switch (room.phase) {
     case 'building':
-      return <Message icon={<IconSpark size={72} />} title="Building your game…" body="Look up at the big screen." />
+      return <Message icon={<IconSpark size={72} />} iconClass="message-icon-building" title="Building your game…" body="Look up at the big screen." />
     case 'common_ground':
       return <Message icon={<IconEyes size={72} />} title="Look up!" body="See what you all have in common." />
     case 'tierlist':
