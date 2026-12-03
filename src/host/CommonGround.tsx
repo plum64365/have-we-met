@@ -1,7 +1,7 @@
 import { IconArrow, IconEyes } from '../components/ui.tsx'
 import type { HostScreenProps } from '../pages/Host.tsx'
 import { realTalkSequence } from '../shared/machine.ts'
-import { middleChoice, habetOrPartyTopic } from '../shared/middle-games.ts'
+import { GAME_CATALOG, middleChoice, habetOrPartyTopic } from '../shared/middle-games.ts'
 import { interestCounts } from '../shared/profile.ts'
 
 export function CommonGround({ state, room, act }: HostScreenProps) {
@@ -53,6 +53,7 @@ export function CommonGround({ state, room, act }: HostScreenProps) {
         <article className="card game-card game-tier">
           <p className="game-kicker">Game 1 · Tier List</p>
           <h3>{content.tierlist.topic}</h3>
+          <p className="game-blurb">Rank each pick together, from best to worst.</p>
           <p className="phones-badge away">
             <IconEyes size={22} /> Phones away
           </p>
@@ -60,14 +61,15 @@ export function CommonGround({ state, room, act }: HostScreenProps) {
         <article className="card game-card game-habet">
           <p className="game-kicker">Game 2 · {middle.name}</p>
           <h3>{habetOrPartyTopic(middle, state.players, room)}</h3>
-          <p className="game-pick-reason">{middle.reason}</p>
+          <p className="game-blurb">{GAME_CATALOG.find((game) => game.id === middle.id)?.description}</p>
           <p className="phones-badge away">
-            <IconEyes size={22} /> {middle.id === 'habet' ? 'Say it out loud' : 'Check your phone card'}
+            <IconEyes size={22} /> {middle.id === 'habet' ? 'Say it out loud' : 'Check your phone'}
           </p>
         </article>
         <article className="card game-card game-real">
           <p className="game-kicker">Game 3 · Talk It Out</p>
           <h3>{realTalkSequence(content).length} questions, light to deep</h3>
+          <p className="game-blurb">Answer out loud, one question at a time, getting more personal as you go.</p>
           <p className="phones-badge away">
             <IconEyes size={22} /> Phones away
           </p>

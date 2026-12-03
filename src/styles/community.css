@@ -292,11 +292,19 @@
 .cg-games {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-.game-habet {
+/* Each card spans four shared rows (kicker, title, blurb, pill), so every line starts at the same height. */
+.cg-games .game-card {
+  display: grid;
+  grid-row: span 4;
+  grid-template-rows: subgrid;
+  align-items: start;
+  justify-items: start;
   background: var(--pink);
 }
+/* On pink, the big title is white (large text, 3:1); small text stays ink for 4.5:1. */
 .cg-games .game-card h3 {
   font-size: 26px;
+  color: var(--white);
 }
 .home-simple {
   min-height: 100dvh;

@@ -329,15 +329,15 @@
 }
 .fact-0 {
   background: var(--yellow);
-  transform: rotate(-2deg);
+  transform: rotate(-1deg);
 }
 .fact-1 {
   background: var(--cyan);
-  transform: rotate(1.5deg);
+  transform: rotate(0.75deg);
 }
 .fact-2 {
   background: var(--green);
-  transform: rotate(-1deg);
+  transform: rotate(-0.5deg);
 }
 .cg-games {
   flex: none;
@@ -850,7 +850,7 @@
   text-align: center;
   margin-top: 16px;
 }
-.game-pick-reason {
+.game-blurb {
   font-size: 15px;
   line-height: 1.35;
 }
