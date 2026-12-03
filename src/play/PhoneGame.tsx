@@ -19,7 +19,7 @@ export function PhoneGame({ state, room, player }: Props) {
       return <Message icon={<IconEyes size={72} />} iconClass="message-icon-lookup" title="Look up!" body="See what you all have in common." />
     case 'tierlist':
       if (room.phase_data.scribeId === player.id) {
-        return <Message icon={<IconPencil size={72} />} title="You're the scribe!" body="Head to the laptop. The group debates, you tap the tier." />
+        return <Message icon={<IconPencil size={72} />} iconClass="message-icon-scribe" title="You're the scribe!" body="Head to the laptop. The group debates, you tap the tier." />
       }
       return <PhonesAway />
     case 'wit_answer':

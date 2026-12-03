@@ -176,6 +176,73 @@
     transform: scaleY(0.1);
   }
 }
+/* Scribe: the pencil badge bobs like the others while the pencil scribbles a squiggle
+   under itself, holds it a beat, then lifts back to start the next one. */
+.message-icon-scribe {
+  position: relative;
+  animation:
+    pop 0.4s cubic-bezier(0.2, 1.3, 0.4, 1) both,
+    bob 0.9s ease-in-out 0.4s infinite;
+}
+.message-icon-scribe svg {
+  position: relative;
+  z-index: 1;
+  animation: scribble 2.4s ease-in-out infinite;
+}
+.message-icon-scribe::after {
+  content: '';
+  position: absolute;
+  top: 90px;
+  left: 24px;
+  width: 44px;
+  height: 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 14'%3E%3Cpath d='M2 8c3-6 6-6 8 0s5 6 8 0 5-6 8 0 5 6 8 0 5-6 8 0' fill='none' stroke='%231a1033' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E")
+    left center / 44px 14px no-repeat;
+  animation: squiggle 2.4s ease-in-out infinite;
+}
+@keyframes scribble {
+  0% {
+    transform: translate(-10px, 0) rotate(0deg);
+  }
+  10% {
+    transform: translate(-3px, -3px) rotate(-6deg);
+  }
+  20% {
+    transform: translate(4px, 1px) rotate(4deg);
+  }
+  30% {
+    transform: translate(11px, -3px) rotate(-6deg);
+  }
+  40% {
+    transform: translate(18px, 1px) rotate(4deg);
+  }
+  48%,
+  66% {
+    transform: translate(24px, 0) rotate(0deg);
+  }
+  82% {
+    transform: translate(7px, -10px) rotate(-10deg);
+  }
+  100% {
+    transform: translate(-10px, 0) rotate(0deg);
+  }
+}
+@keyframes squiggle {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    opacity: 1;
+  }
+  48%,
+  70% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+  84%,
+  100% {
+    clip-path: inset(0 0 0 0);
+    opacity: 0;
+  }
+}
 .message h1 {
   font-size: 44px;
   text-shadow: 3px 3px 0 var(--ink);
