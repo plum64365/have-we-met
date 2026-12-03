@@ -115,6 +115,8 @@ export const THIS_OR_THAT: ThisOrThat[] = [
   },
 ]
 
+export const REQUIRED_THIS_OR_THAT = 'games'
+
 export interface QuizSelection {
   voice: VoiceQuestion[]
   thisOrThat: ThisOrThat[]
@@ -127,24 +129,39 @@ export function quizForRound(roomId: string, round: number): QuizSelection {
   const offset = Math.max(0, round - 1)
   const voice = (['everyday', 'story', 'hypothetical'] as const).map((category) => {
     const pool = VOICE_QUESTIONS.filter((q) => q.category === category)
-    return pool[(seed % pool.length + offset) % pool.length]
+    return pool[((seed % pool.length) + offset) % pool.length]
   })
-  const start = (seed % THIS_OR_THAT.length + offset * 5) % THIS_OR_THAT.length
-  const thisOrThat = Array.from({ length: 5 }, (_, i) => THIS_OR_THAT[(start + i) % THIS_OR_THAT.length])
+  // The game-length question is always asked because it steers the middle game choice.
+  const required = THIS_OR_THAT.find((q) => q.key === REQUIRED_THIS_OR_THAT)!
+  const rest = THIS_OR_THAT.filter((q) => q !== required)
+  const start = ((seed % rest.length) + offset * 4) % rest.length
+  const thisOrThat = Array.from({ length: 4 }, (_, i) => rest[(start + i) % rest.length])
+  thisOrThat.splice((seed + offset) % 5, 0, required)
   return { voice, thisOrThat }
 }
 
 /** Preserve the original question when reading rows created before multiple answers. */
 export function voiceAnswersFor(player: Pick<PlayerRow, 'voice_text' | 'voice_answers'>): VoiceAnswer[] {
   if (player.voice_answers?.length) return player.voice_answers
-  if (player.voice_text === null) return []
+  if (player.voice_text === null || player.voice_text.startsWith('Introduction: ')) return []
   return [{ question_id: 'into-lately', question: VOICE_QUESTION, answer: player.voice_text }]
 }
 
 export function quizComplete(player: PlayerRow, round: number): boolean {
-  return player.quiz_done && (player.quiz_round ?? round) === round
+  return player.quiz_done && player.quiz_round === round && Array.isArray(player.voice_answers)
 }
 
-export function realTalkQuestionsPerLevel(playerCount: number): number {
-  return Math.max(3, Math.ceil(playerCount / 3))
+export function canStartGame(players: PlayerRow[], round: number): boolean {
+  return (
+    players.length >= MIN_PLAYERS &&
+    players.length <= MAX_PLAYERS &&
+    players.every(
+      (player) =>
+        Number.isInteger(player.quiz_round) &&
+        Array.isArray(player.voice_answers) &&
+        quizComplete(player, round),
+    )
+  )
 }
+
+export const REALTALK_QUESTIONS_PER_LEVEL = 2

@@ -22,7 +22,7 @@ import { averageLocation, estimateMinutes, rankSpots } from '../_shared/geo.ts'
 import { aiNames } from '../_shared/profile.ts'
 import { SYSTEM_PROMPT, userPrompt } from '../_shared/prompts.ts'
 import { hangoutForSpot, rankHangoutSpots } from '../_shared/hangout.ts'
-import { MAX_PLAYERS, MIN_PLAYERS, realTalkQuestionsPerLevel } from '../_shared/quiz.ts'
+import { MAX_PLAYERS, MIN_PLAYERS, REALTALK_QUESTIONS_PER_LEVEL } from '../_shared/quiz.ts'
 import type { BackupContent, GameContent, PlayerRow, RoomRow, Spot } from '../_shared/types.ts'
 import { validateContent } from '../_shared/validate.ts'
 
@@ -189,7 +189,7 @@ Deno.serve(async (req) => {
         const checked = validateContent(raw, {
           playerNames: players.map((p) => p.name),
           aliases,
-          questionsPerLevel: realTalkQuestionsPerLevel(players.length),
+          questionsPerLevel: REALTALK_QUESTIONS_PER_LEVEL,
           spotIds: rankedSpots.map((s) => s.id),
           preferredHangout: rankedSpots[0] ? hangoutForSpot(players, rankedSpots[0]) : undefined,
         })
