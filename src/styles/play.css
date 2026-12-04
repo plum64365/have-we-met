@@ -469,9 +469,17 @@ body[data-theme='pink'] .phone-top {
   padding: 12px;
 }
 .habet-phone-topic {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
   text-align: left;
   font-weight: 700;
   margin-bottom: 6px;
+}
+.habet-phone-topic .habet-lives {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 .habet-phone-bank .habet-alphabet {
   grid-template-columns: repeat(9, minmax(0, 1fr));

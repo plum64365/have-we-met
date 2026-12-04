@@ -36,13 +36,8 @@ function LetterBank({ game, lives }: { game: HabetState; lives?: number }) {
   return (
     <div className="card habet-phone-bank">
       <p className="habet-phone-topic">
-        {game.topic}
-        {lives !== undefined && game.status === 'playing' && (
-          <>
-            {' · '}
-            <Lives count={lives} />
-          </>
-        )}
+        <span>{game.topic}</span>
+        {lives !== undefined && game.status === 'playing' && <Lives count={lives} />}
       </p>
       <div className="habet-alphabet" aria-label="Letters">
         {HABET_LETTERS.map((letter) => {
