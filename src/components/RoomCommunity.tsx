@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom'
 import { CampusTask } from './CampusTask.tsx'
 import { useRef, useState } from 'react'
-import type { FormEvent } from 'react'
+import type { SubmitEvent } from 'react'
 import { useCommunity } from '../hooks/useCommunity.ts'
 import { savePlan, savePost, saveRsvp } from '../lib/community.ts'
 import { spotById } from '../lib/game.ts'
@@ -297,7 +297,7 @@ function PlanEditor({
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
 
-  const submit = async (event: FormEvent) => {
+  const submit = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     setBusy(true)
     setError('')
@@ -417,7 +417,7 @@ function PostComposer({
       setPreparing(false)
     }
   }
-  const post = async (event: FormEvent) => {
+  const post = async (event: SubmitEvent<HTMLFormElement>) => {
     event.preventDefault()
     if (pending.current || preparing || (!body.trim() && !photo)) return
     pending.current = true

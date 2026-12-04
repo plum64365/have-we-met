@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import type { SubmitEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Blob } from '../components/ui.tsx'
 import { fetchRoomByCode, JoinError, joinRoom } from '../lib/api.ts'
@@ -43,7 +43,7 @@ export function JoinForm({ initialCode, room, players = [], notice, onJoined }: 
   const full = Boolean(room) && players.length >= MAX_PLAYERS
   const ready = code.length === 4 && name.trim().length > 0 && avatar !== null && !full
 
-  const submit = async (e: FormEvent) => {
+  const submit = async (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault()
     if (!ready || !avatar) return
     setBusy(true)

@@ -1,9 +1,10 @@
 import js from '@eslint/js'
 import globals from 'globals'
 import reactHooks from 'eslint-plugin-react-hooks'
+import { defineConfig } from 'eslint/config'
 import tseslint from 'typescript-eslint'
 
-export default tseslint.config(
+export default defineConfig(
   // The Edge Function runs on Deno and its _shared folder is generated, so both are skipped here.
   { ignores: ['dist', 'supabase/functions'] },
   {

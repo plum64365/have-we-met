@@ -26,10 +26,7 @@ import { MAX_PLAYERS, MIN_PLAYERS, REALTALK_QUESTIONS_PER_LEVEL } from '../_shar
 import type { BackupContent, GameContent, PlayerRow, RoomRow, Spot } from '../_shared/types.ts'
 import { validateContent } from '../_shared/validate.ts'
 
-// TODO(team): check Google's docs for the current free-tier Flash model name before the demo:
-//   https://aistudio.google.com/docs/models   (model ids)
-//   https://aistudio.google.com/docs/pricing  (which ones have a free tier)
-// "gemini-3.6-flash" was the stable free-tier Flash model when this was written (Nov 2026).
+// "gemini-3.6-flash" is the stable free-tier Flash model (confirmed Dec 2026).
 // To change it without redeploying: supabase secrets set GEMINI_MODEL=<model id>
 const DEFAULT_MODEL = 'gemini-3.6-flash'
 const GEMINI_URL = 'https://generativelanguage.googleapis.com/v1beta/interactions'
