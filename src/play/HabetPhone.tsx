@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Blob } from '../components/ui.tsx'
 import { Lives } from '../host/Lives.tsx'
+import { HABET_RULES } from '../host/habetRules.tsx'
 import { useCountdown } from '../hooks/useCountdown.ts'
 import { mutateHabet } from '../lib/api.ts'
 import { serverNow } from '../lib/serverClock.ts'
@@ -106,15 +107,14 @@ export function HabetPhone({ room, players, player }: Props) {
   if (game.status === 'rules') {
     body = (
       <section className="card pad step habet-phone-card">
-        <h1>Habet</h1>
-        <ol className="habet-phone-rules">
-          <li>On your turn, type something that fits the topic.</li>
-          <li>It must start with a letter nobody has used.</li>
-          <li>It counts right away. While the next player thinks, everyone else can vote that it doesn’t count.</li>
-          <li>If half say it doesn’t, or your time runs out, you lose a life. You have 3.</li>
-          <li>Turns get faster as lives run out. Last one standing wins.</li>
+        <h1 className="habet-phone-title">How to play</h1>
+        <ol className="habet-steps habet-phone-rules">
+          {HABET_RULES.map((rule, i) => (
+            <li key={i}>
+              <span>{rule}</span>
+            </li>
+          ))}
         </ol>
-        <p className="habet-phone-wait">Waiting for the host to start…</p>
       </section>
     )
   } else if (game.status === 'complete') {
@@ -258,6 +258,7 @@ export function HabetPhone({ room, players, player }: Props) {
         </p>
       )}
       {body}
+      {game.status === 'rules' && <p className="habet-phone-waiting">Waiting for the host to start…</p>}
       {error && (
         <p className="habet-phone-hint" role="alert">
           {error}

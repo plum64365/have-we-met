@@ -4,6 +4,7 @@ import { useCountdown } from '../hooks/useCountdown.ts'
 import { mutateHabet } from '../lib/api.ts'
 import { serverNow } from '../lib/serverClock.ts'
 import { Lives } from './Lives.tsx'
+import { HABET_RULES } from './habetRules.tsx'
 import type { HostScreenProps } from '../pages/Host.tsx'
 import {
   HABET_GRACE_MS,
@@ -18,22 +19,6 @@ import {
 } from '../shared/habet.ts'
 import type { HabetState } from '../shared/types.ts'
 
-const RULES = [
-  <>
-    On your turn, type <strong>something that fits the topic</strong> on your phone.
-  </>,
-  <>
-    It must start with a <strong>letter nobody has used</strong>.
-  </>,
-  <>
-    It <strong>counts straight away</strong>. While the next player thinks, everyone else can{' '}
-    <strong>vote that it doesn’t count</strong>.
-  </>,
-  <>
-    If <strong>half say it doesn’t</strong>, or <strong>your time runs out</strong>, you{' '}
-    <strong>lose one of your 3 lives</strong>. Turns get <strong>faster</strong> as lives run out.
-  </>,
-]
 const rosterColumns = (n: number) => (n <= 4 ? 1 : n <= 12 ? 3 : n <= 20 ? 4 : 5)
 const LOSS = { time: 'ran out of time', pass: 'passed', struck: 'had an answer voted out' } as const
 const LOSS_TITLE = { time: 'Out of time', pass: 'Passed', struck: 'Voted out' } as const
@@ -123,7 +108,7 @@ function HabetRound({ room, state, act, game }: HostScreenProps & { game: HabetS
           <section className="card pad" aria-label="How to play">
             <h2>How to play</h2>
             <ol className="habet-steps">
-              {RULES.map((rule, i) => (
+              {HABET_RULES.map((rule, i) => (
                 <li key={i}>
                   <span>{rule}</span>
                 </li>
