@@ -109,7 +109,7 @@ function settle(game: HabetState): HabetState {
 }
 
 /** Takes one life. A player with none left leaves the turn order without skipping anyone. */
-function loseLife(game: HabetState, id: string, reason: 'time' | 'pass' | 'struck'): HabetState {
+function loseLife(game: HabetState, id: string, reason: 'time' | 'struck'): HabetState {
   const lives = Math.max(0, (game.lives[id] ?? 1) - 1)
   const next = { ...game, lives: { ...game.lives, [id]: lives }, last_loss: { player_id: id, reason, turn: game.turn } }
   if (lives > 0) return next
@@ -205,19 +205,9 @@ export function strikeHabet(game: HabetState): HabetState {
 /** Run by the host screen on a timer: a player whose time (and grace period) ran out loses a life. */
 export function expireHabet(game: HabetState, now: number): HabetState {
   if (game.status !== 'playing' || game.paused || !overdue(game, now)) return game
-  return passHabet(game, now, undefined, 'time')
-}
-/** The current player gives up their turn (or the host skips someone who is away) and loses a life. */
-export function passHabet(
-  game: HabetState,
-  now: number,
-  playerId?: string,
-  reason: 'time' | 'pass' = 'pass',
-): HabetState {
-  if (game.status !== 'playing' || game.paused) return game
   const id = game.remaining[game.currentIndex]
-  if (!id || (playerId && playerId !== id)) return game
-  const after = loseLife({ ...game, challenge: undefined }, id, reason)
+  if (!id) return game
+  const after = loseLife({ ...game, challenge: undefined }, id, 'time')
   return nextTurn(after, now, !after.remaining.includes(id))
 }
 export function pauseHabet(game: HabetState, now: number): HabetState {

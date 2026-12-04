@@ -20,8 +20,8 @@ import {
 import type { HabetState } from '../shared/types.ts'
 
 const rosterColumns = (n: number) => (n <= 4 ? 1 : n <= 12 ? 3 : n <= 20 ? 4 : 5)
-const LOSS = { time: 'ran out of time', pass: 'passed', struck: 'had an answer voted out' } as const
-const LOSS_TITLE = { time: 'Out of time', pass: 'Passed', struck: 'Voted out' } as const
+const LOSS = { time: 'ran out of time', struck: 'had an answer voted out' } as const
+const LOSS_TITLE = { time: 'Out of time', struck: 'Voted out' } as const
 
 export function Habet(props: HostScreenProps) {
   const game = props.room.phase_data.habet

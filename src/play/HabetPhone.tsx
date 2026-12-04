@@ -14,7 +14,6 @@ import {
   habetChallenged,
   habetProblem,
   habetStandings,
-  passHabet,
   submitHabet,
 } from '../shared/habet.ts'
 import type { HabetState, PlayerRow, RoomRow } from '../shared/types.ts'
@@ -31,7 +30,7 @@ const ordinal = (n: number) => {
 }
 const MEDAL = ['gold', 'silver', 'bronze']
 
-const LOSS = { time: 'Time ran out', pass: 'You passed', struck: 'The group said your answer didn’t count' } as const
+const LOSS = { time: 'Time ran out', struck: 'The group said your answer didn’t count' } as const
 
 function LetterBank({ game, lives }: { game: HabetState; lives?: number }) {
   return (
@@ -93,15 +92,10 @@ export function HabetPhone({ room, players, player }: Props) {
     }
   }
   const vote = () => run((g) => challengeHabet(g, me))
-  const answers = (list: HabetState['answers']) => (
-    <ul className="habet-phone-answers">
-      {list.map((a, i) => (
-        <li key={i} className={a.struck ? 'struck' : ''}>
-          <strong>{a.text}</strong> <span>{name(a.player_id)?.name}</span>
-        </li>
-      ))}
-    </ul>
-  )
+  /** This phone may vote on the last answer: it isn't theirs and it isn't their turn. */
+  const canVote = !!challenged && challenged.player_id !== me && current !== me
+  /** The popup asks first; once it is closed, the vote stays on the card until the next answer. */
+  const popup = canVote && dismissed !== game.challenge?.answer_index
 
   let body
   if (game.status === 'rules') {
@@ -207,19 +201,6 @@ export function HabetPhone({ room, players, player }: Props) {
         <button className="btn btn-big" type="submit" disabled={saving || !text.trim() || !!problem || !!game.paused}>
           Send
         </button>
-        <button
-          type="button"
-          className="habet-phone-pass"
-          disabled={saving || !!game.paused}
-          onClick={() => void run((g) => passHabet(g, serverNow(), me))}
-        >
-          Pass (lose a life)
-        </button>
-        {challenged && challenged.player_id !== me && (
-          <button type="button" className="habet-phone-pass" disabled={saving} onClick={() => void vote()}>
-            {myVote ? `Take back my vote on “${challenged.text}”` : `“${challenged.text}” doesn’t count`}
-          </button>
-        )}
       </form>
     )
   } else {
@@ -240,13 +221,22 @@ export function HabetPhone({ room, players, player }: Props) {
             Your “{challenged.text}” counted. {count.votes} of {count.needed} said it doesn’t.
           </p>
         )}
-        {game.answers.length > 0 && answers(game.answers.slice(-4).reverse())}
+        {canVote && !popup && challenged && (
+          <div className="habet-phone-last">
+            <p>
+              {name(challenged.player_id)?.name} said <strong>“{challenged.text}”</strong>
+            </p>
+            <button className="btn btn-cyan" disabled={saving} onClick={() => void vote()}>
+              {myVote ? 'Take back my vote' : 'Doesn’t count'}
+            </button>
+            <p className="habet-phone-wait">
+              {count.votes} of {count.needed} votes needed to take away a life
+            </p>
+          </div>
+        )}
       </section>
     )
   }
-
-  const popup =
-    challenged && current !== me && challenged.player_id !== me && dismissed !== game.challenge?.answer_index
 
   return (
     <div className="habet-phone">

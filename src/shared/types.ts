@@ -215,7 +215,7 @@ export interface HabetState {
    */
   challenge?: { answer_index: number; votes: string[] }
   /** The last thing that cost a life, for the screens to announce. */
-  last_loss?: { player_id: string; reason: 'time' | 'pass' | 'struck'; turn: number }
+  last_loss?: { player_id: string; reason: 'time' | 'struck'; turn: number }
 }
 
 export type MiddleGameId = 'habet' | 'wavelength' | 'imposter'

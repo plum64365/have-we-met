@@ -525,14 +525,6 @@ body[data-theme='pink'] .phone-top {
 .habet-phone-hint {
   font-weight: 700;
 }
-.habet-phone-pass {
-  background: none;
-  border: 0;
-  text-decoration: underline;
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-}
 .habet-phone-answer {
   font-family: var(--font-head);
   font-size: 30px;
@@ -548,17 +540,11 @@ body[data-theme='pink'] .phone-top {
   align-items: center;
   gap: 8px;
 }
-.habet-phone-answers {
-  list-style: none;
-  padding: 0;
-  margin: 0;
+.habet-phone-last {
   display: flex;
   flex-direction: column;
-  gap: 6px;
-  text-align: left;
-}
-.habet-phone-answers span {
-  opacity: 0.65;
+  align-items: center;
+  gap: 8px;
 }
 .habet-phone .habet-lives {
   color: var(--pink);
@@ -566,10 +552,6 @@ body[data-theme='pink'] .phone-top {
 }
 .habet-phone-loss {
   background: var(--yellow);
-}
-.habet-phone-answers li.struck strong {
-  text-decoration: line-through;
-  opacity: 0.5;
 }
 .habet-phone-pop {
   position: fixed;

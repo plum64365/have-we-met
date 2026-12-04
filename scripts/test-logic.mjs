@@ -15,7 +15,7 @@ import { calendarForPlan, inviteUrl } from '../src/shared/community.ts'
 import { contextualRoom } from '../src/shared/contextual.ts'
 import { CAMPUS_QUESTIONS, exploresCampus, INTRODUCTION_PREFIX, answerThemes, quizForContext } from '../src/shared/experience.ts'
 import { GAME_CATALOG, middleChoice, middleSeed, partyClue, partyGuess, partyNextClue, partyVote, privatePartyCard, selectMiddleGame, startParty } from '../src/shared/middle-games.ts'
-import { HABET_GRACE_MS, beginHabet, challengeHabet, expireHabet, habetAwards, habetChallengeCount, habetSeconds, habetStandings, passHabet, pauseHabet, startHabet, submitHabet } from '../src/shared/habet.ts'
+import { HABET_GRACE_MS, beginHabet, challengeHabet, expireHabet, habetAwards, habetChallengeCount, habetSeconds, habetStandings, pauseHabet, startHabet, submitHabet } from '../src/shared/habet.ts'
 import { gameMusicActive } from '../src/shared/music.ts'
 import { GameSaveError, saveError } from '../src/shared/save-errors.ts'
 import { validateContent } from '../src/shared/validate.ts'
@@ -378,7 +378,6 @@ test('Habet opens on the rules and only starts the clock when the host begins', 
   assert.equal(game.status, 'rules')
   assert.deepEqual(Object.values(game.lives), [3, 3, 3])
   assert.equal(expireHabet(game, 999999), game)
-  assert.equal(passHabet(game, 999999), game)
   assert.throws(() => submitHabet(game, 'p0', 'Apple', 10), /not running/)
   const live = beginHabet(game, 50000)
   assert.equal(live.status, 'playing')
@@ -458,14 +457,13 @@ test('Habet: three lost lives put a player out and turns get shorter as lives ru
   assert.equal(game.lives.p0, 2)
   assert.equal(game.remaining[game.currentIndex], 'p1')
   assert.ok(habetSeconds(game) < 15)
-  game = passHabet(game, 15001, 'p2')
-  assert.equal(game.lives.p1, 3, 'only the current player can pass')
+  const timeOut = (g) => expireHabet(g, Date.parse(g.deadline) + HABET_GRACE_MS)
   let out = playing(2)
-  out = passHabet(out, 1, 'p0') // p0: 2
-  out = passHabet(out, 2, 'p1') // p1: 2
-  out = passHabet(out, 3, 'p0') // p0: 1
-  out = passHabet(out, 4, 'p1') // p1: 1
-  out = passHabet(out, 5, 'p0') // p0: out
+  out = timeOut(out) // p0: 2
+  out = timeOut(out) // p1: 2
+  out = timeOut(out) // p0: 1
+  out = timeOut(out) // p1: 1
+  out = timeOut(out) // p0: out
   assert.equal(out.status, 'complete')
   assert.deepEqual(out.winners, ['p1'])
   assert.deepEqual(out.eliminated, ['p0'])
