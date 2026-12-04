@@ -82,10 +82,13 @@ export function habetChallenged(game: HabetState) {
   if (game.status !== 'playing' || !game.challenge) return undefined
   return game.answers[game.challenge.answer_index]
 }
-/** Everyone except the player who gave the answer may vote. It is struck at half of them. */
+/** Who may vote on the answer under challenge: everyone but its player and whoever is answering now. */
+const habetJudges = (game: HabetState, answerer: string) =>
+  habetPlayers(game).filter((id) => id !== answerer && id !== currentHabetPlayer(game))
+/** The answer is struck once half of its judges vote that it doesn't count. */
 export function habetChallengeCount(game: HabetState) {
   const answer = habetChallenged(game)
-  const judges = answer ? habetPlayers(game).filter((id) => id !== answer.player_id).length : 0
+  const judges = answer ? habetJudges(game, answer.player_id).length : 0
   return { votes: game.challenge?.votes.length ?? 0, judges, needed: Math.max(1, Math.ceil(judges / 2)) }
 }
 
@@ -179,7 +182,7 @@ export function submitHabet(game: HabetState, playerId: string, answer: string, 
 export function challengeHabet(game: HabetState, voterId: string): HabetState {
   const answer = habetChallenged(game)
   const challenge = game.challenge
-  if (!answer || !challenge || voterId === answer.player_id || !(voterId in game.lives)) return game
+  if (!answer || !challenge || !habetJudges(game, answer.player_id).includes(voterId)) return game
   const votes = challenge.votes.includes(voterId)
     ? challenge.votes.filter((id) => id !== voterId)
     : [...challenge.votes, voterId]

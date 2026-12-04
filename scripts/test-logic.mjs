@@ -402,6 +402,7 @@ test('Habet: half the others saying it does not count costs a life and frees the
   const sent = submitHabet(playing(5), 'p0', 'Apple', 1000)
   assert.equal(habetChallengeCount(sent).needed, 2)
   assert.equal(challengeHabet(sent, 'p0'), sent, 'the answerer cannot vote')
+  assert.equal(challengeHabet(sent, 'p1'), sent, 'the player answering now cannot vote')
   const one = challengeHabet(sent, 'p2')
   assert.deepEqual(one.challenge.votes, ['p2'])
   assert.deepEqual(challengeHabet(one, 'p2').challenge.votes, [], 'voting again takes it back')
@@ -476,7 +477,8 @@ test('Habet: a struck answer that takes a last life keeps the turn order right',
   game = { ...game, lives: { ...game.lives, p1: 1 }, currentIndex: 1 }
   game = submitHabet(game, 'p1', 'Bread', 0)
   assert.equal(game.remaining[game.currentIndex], 'p2')
-  game = challengeHabet(challengeHabet(game, 'p0'), 'p3')
+  assert.equal(habetChallengeCount(game).needed, 1, 'p0 and p3 judge; p2 is answering')
+  game = challengeHabet(game, 'p0')
   assert.deepEqual(game.remaining, ['p0', 'p2', 'p3'])
   assert.equal(game.remaining[game.currentIndex], 'p2')
   assert.deepEqual(game.eliminated, ['p1'])
