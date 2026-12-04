@@ -662,14 +662,17 @@ body[data-theme='pink'] .phone-top {
   background: var(--white);
   overflow-wrap: anywhere;
 }
-.habet-phone-awards li.mine.habet-award-fastest {
+.habet-phone-awards li.habet-award-fastest {
   background: var(--cyan);
 }
-.habet-phone-awards li.mine.habet-award-closest {
+.habet-phone-awards li.habet-award-closest {
   background: var(--orange);
 }
-.habet-phone-awards li.mine.habet-award-most {
+.habet-phone-awards li.habet-award-most {
   background: var(--green);
+}
+.habet-phone-awards li > span:last-child {
+  font-weight: 700;
 }
 .habet-phone-award-title {
   font-family: var(--font-head);
