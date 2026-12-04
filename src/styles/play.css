@@ -466,30 +466,20 @@ body[data-theme='pink'] .phone-top {
 }
 .habet-phone-bank {
   text-align: center;
+  padding: 12px;
 }
 .habet-phone-topic {
+  text-align: left;
   font-weight: 700;
   margin-bottom: 6px;
 }
-.habet-phone-bank ul {
-  display: grid;
-  grid-template-columns: repeat(13, 1fr);
-  gap: 3px;
-  list-style: none;
-  padding: 0;
-  margin: 0;
+.habet-phone-bank .habet-alphabet {
+  grid-template-columns: repeat(9, minmax(0, 1fr));
+  gap: 5px;
+  margin-bottom: 0;
 }
-.habet-phone-bank li {
-  font-family: var(--font-head);
-  font-size: 15px;
-  line-height: 1.6;
-  background: var(--white);
-  color: var(--ink);
-  border-radius: 6px;
-}
-.habet-phone-bank li.used {
-  opacity: 0.35;
-  text-decoration: line-through;
+.habet-phone-bank .habet-alphabet span {
+  height: 30px;
 }
 .habet-phone-out {
   text-align: center;

@@ -35,7 +35,7 @@ const LOSS = { time: 'Time ran out', pass: 'You passed', struck: 'The group said
 
 function LetterBank({ game, lives }: { game: HabetState; lives?: number }) {
   return (
-    <div className="habet-phone-bank">
+    <div className="card habet-phone-bank">
       <p className="habet-phone-topic">
         {game.topic}
         {lives !== undefined && game.status === 'playing' && (
@@ -45,16 +45,16 @@ function LetterBank({ game, lives }: { game: HabetState; lives?: number }) {
           </>
         )}
       </p>
-      <ul aria-label="Letters">
+      <div className="habet-alphabet" aria-label="Letters">
         {HABET_LETTERS.map((letter) => {
           const used = game.blocked.includes(letter)
           return (
-            <li key={letter} className={used ? 'used' : ''} aria-label={used ? `${letter} used` : `${letter} open`}>
+            <span key={letter} className={used ? 'blocked' : ''} aria-label={`${letter} ${used ? 'used' : 'open'}`}>
               {letter}
-            </li>
+            </span>
           )
         })}
-      </ul>
+      </div>
     </div>
   )
 }
