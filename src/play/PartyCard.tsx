@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { IconEyes } from '../components/ui.tsx'
-import { Spectrum } from '../host/PartyGame.tsx'
+import { Spectrum } from '../components/Spectrum.tsx'
 import { mutateParty } from '../lib/api.ts'
 import { partyClue, privatePartyCard } from '../shared/middle-games.ts'
 import type { PartyState } from '../shared/types.ts'
