@@ -65,6 +65,29 @@ const WORDS: Record<string, string[]> = {
   Books: ['Library', 'Bookmark', 'Novel', 'Bookshelf', 'Dictionary'],
   Food: ['Pizza', 'Picnic', 'Popcorn', 'Sandwich', 'Pancake'],
 }
+// Each Wavelength round uses a different scale: topic scales first, then everyday ones.
+const SCALES: Record<string, [string, string][]> = {
+  Music: [['Quiet background', 'Full concert energy'], ['Underground', 'Everyone knows it'], ['Sad song', 'Happy song']],
+  'Campus life': [['Quiet campus corner', 'Lively campus spot'], ['Easy class', 'Hardest class'], ['Close to class', 'Across campus']],
+  Gaming: [['Chill game', 'Rage game'], ['Solo', 'Best with friends']],
+  Anime: [['Wholesome', 'Intense'], ['Hidden gem', 'Everyone has seen it']],
+  'Movies & TV': [['Comfort watch', 'Edge of your seat'], ['Forgettable', 'Iconic']],
+  Tech: [['Useless gadget', 'Can’t live without'], ['Old school', 'Futuristic']],
+  Books: [['Light read', 'Heavy read'], ['Hidden gem', 'Classic']],
+  Food: [['Snack', 'Full meal'], ['Mild', 'Spicy'], ['Cheap eat', 'Fancy dinner']],
+}
+const EVERYDAY_SCALES: [string, string][] = [
+  ['Quick and simple', 'A whole adventure'],
+  ['Overrated', 'Underrated'],
+  ['Morning person thing', 'Night owl thing'],
+  ['Totally normal', 'Super weird'],
+  ['Hate it', 'Love it'],
+]
+export function wavelengthScale(topic: string, seed: number, round: number): { left: string; right: string } {
+  const scales = [...(SCALES[topic] ?? []), ...EVERYDAY_SCALES]
+  const [left, right] = scales[(Math.max(0, seed) + round) % scales.length]
+  return { left, right }
+}
 export function startParty(choice: MiddleChoice, roster: string[], seed: number, round = 0): PartyState {
   const positive = Math.max(0, seed)
   const words = WORDS[choice.topic] ?? ['Picnic', 'Bicycle', 'Umbrella', 'Suitcase', 'Backpack']
@@ -76,18 +99,7 @@ export function startParty(choice: MiddleChoice, roster: string[], seed: number,
     turn: 0,
     clue_giver_id: roster[round % roster.length],
     target: 15 + ((positive * 23 + round * 37) % 71),
-    left:
-      choice.topic === 'Music'
-        ? 'Quiet background'
-        : choice.topic === 'Campus life'
-          ? 'Quiet campus corner'
-          : 'Quick and simple',
-    right:
-      choice.topic === 'Music'
-        ? 'Full concert energy'
-        : choice.topic === 'Campus life'
-          ? 'Lively campus spot'
-          : 'A whole adventure',
+    ...wavelengthScale(choice.topic, positive, round),
     clue: '',
     guess: 50,
     word: words[(positive + round) % words.length],
@@ -145,12 +157,12 @@ export function privatePartyCard(game: PartyState, playerId: string): { title: s
         }
   return game.clue_giver_id === playerId && game.stage === 'clue'
     ? {
-        title: `Your target is ${game.target} of 100`,
-        body: `${game.left} (0) → ${game.right} (100). Say a clue that fits that position, without using numbers.`,
+        title: 'Your target is the dot',
+        body: 'Type a clue that guides the group to that spot on the scale. No numbers!',
       }
     : {
         title: 'Look up at the group',
-        body: 'Listen to the clue and discuss where it falls on the spectrum.',
+        body: 'Watch the big screen for the clue, then discuss where it falls on the scale.',
       }
 }
 export function habetOrPartyTopic(choice: MiddleChoice, players: PlayerRow[], room: RoomRow) {

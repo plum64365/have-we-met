@@ -7,6 +7,7 @@ import type {
   AvatarColor,
   GameContent,
   HabetState,
+  PartyState,
   PlayerRow,
   RoomRow,
   Tier,
@@ -131,15 +132,29 @@ export async function applyStep(room: RoomRow, step: Step, extra: Partial<RoomRo
  * and writes it back guarded by `rev`. Several phones vote at once, so a conflict rereads and
  * tries again. `change` may throw to refuse (for example, an answer with a used letter).
  */
-export async function mutateHabet(roomId: string, change: (game: HabetState) => HabetState): Promise<HabetState> {
+export function mutateHabet(roomId: string, change: (game: HabetState) => HabetState): Promise<HabetState> {
+  return mutateMiddle(roomId, 'habet', 'Habet has ended.', change)
+}
+
+/** Changes Wavelength or Imposter from a phone, such as the clue giver typing their clue. */
+export function mutateParty(roomId: string, change: (game: PartyState) => PartyState): Promise<PartyState> {
+  return mutateMiddle(roomId, 'party', 'This round has ended.', change)
+}
+
+async function mutateMiddle<K extends 'habet' | 'party', G extends NonNullable<RoomRow['phase_data'][K]>>(
+  roomId: string,
+  key: K,
+  ended: string,
+  change: (game: G) => G,
+): Promise<G> {
   for (let attempt = 0; attempt < 8; attempt++) {
     const { data: room, error } = await supabase.from('rooms').select().eq('id', roomId).maybeSingle()
     if (error) throw new GameSaveError(error)
-    const current = (room as RoomRow | null)?.phase_data.habet
-    if (!room || room.phase !== 'wit_answer' || !current) throw new Error('Habet has ended.')
+    const current = (room as RoomRow | null)?.phase_data[key] as G | undefined
+    if (!room || room.phase !== 'wit_answer' || !current) throw new Error(ended)
     const next = change(current)
     if (next === current) return current
-    const saved = await applyStep(room as RoomRow, { phase: 'wit_answer', phase_data: { ...room.phase_data, habet: next } })
+    const saved = await applyStep(room as RoomRow, { phase: 'wit_answer', phase_data: { ...room.phase_data, [key]: next } })
     if (saved) return next
     await new Promise((resolve) => setTimeout(resolve, 60 + Math.random() * 180 * (attempt + 1)))
   }

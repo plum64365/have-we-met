@@ -24,7 +24,7 @@ export function PhoneGame({ state, room, player }: Props) {
       }
       return <PhonesAway />
     case 'wit_answer':
-      if (room.phase_data.party) return <PartyCard key={`${room.round}:${room.phase_data.party.kind}:${room.phase_data.party.round}`} game={room.phase_data.party} playerId={player.id} />
+      if (room.phase_data.party) return <PartyCard key={`${room.round}:${room.phase_data.party.kind}:${room.phase_data.party.round}`} roomId={room.id} game={room.phase_data.party} playerId={player.id} />
       if (room.phase_data.habet) return <HabetPhone room={room} players={state.players} player={player} />
       return <PhonesAway />
     case 'hangout':

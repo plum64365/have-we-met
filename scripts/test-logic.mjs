@@ -540,6 +540,15 @@ test('Wavelength gives only the clue giver a target card, then scores a group gu
   assert.throws(() => partyGuess(guessed, 101))
   assert.throws(() => partyClue(game, ''))
 })
+test('wavelength uses a different scale each round', () => {
+  for (const topic of ['Music', 'Food', 'Fashion']) {
+    for (const seed of [0, 7, 123456]) {
+      const a = startParty({ id: 'wavelength', topic }, ['a', 'b'], seed, 0)
+      const b = startParty({ id: 'wavelength', topic }, ['a', 'b'], seed, 1)
+      assert.notDeepEqual([a.left, a.right], [b.left, b.right])
+    }
+  }
+})
 test('middle-game secrets vary by room and seven-player groups do not always pick the same role', () => {
   const roster = ['a','b','c','d','e','f','g']
   const choice = { id: 'imposter', topic: 'Gaming' }

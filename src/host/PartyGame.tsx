@@ -3,7 +3,7 @@ import { IconArrow, useDelayed } from '../components/ui.tsx'
 import { applyStep } from '../lib/api.ts'
 import { useDraft } from '../lib/drafts.ts'
 import type { HostScreenProps } from '../pages/Host.tsx'
-import { partyClue, partyGuess, partyNextClue, partyVote } from '../shared/middle-games.ts'
+import { partyGuess, partyNextClue, partyVote } from '../shared/middle-games.ts'
 import type { PartyState } from '../shared/types.ts'
 
 export function PartyGame(props: HostScreenProps) {
@@ -12,7 +12,6 @@ export function PartyGame(props: HostScreenProps) {
 }
 function PartyRound({ room, state, act, game }: HostScreenProps & { game: PartyState }) {
   const key = `hwm.middle.draft.v1.${room.id}.${room.round}.${game.kind}.${game.round}`
-  const [clue, setClue] = useDraft(`${key}.clue`, '')
   const [guess, setGuess] = useDraft(`${key}.guess`, 50)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -64,32 +63,11 @@ function PartyRound({ room, state, act, game }: HostScreenProps & { game: PartyS
               <>
                 <h2>{name(game.clue_giver_id)}, check your phone</h2>
                 <p>
-                  Only the clue giver should look at their target. Say one clue that fits between these two
-                  extremes. No numbers!
+                  Only the clue giver sees the target. They type a clue that fits between these two
+                  extremes, and it appears here.
                 </p>
                 <Spectrum game={game} />
-                <form
-                  className="step"
-                  onSubmit={(event) => {
-                    event.preventDefault()
-                    void save(() => partyClue(game, clue))
-                  }}
-                >
-                  <label className="field">
-                    Clue said out loud
-                    <input
-                      className="input"
-                      maxLength={120}
-                      value={clue}
-                      onChange={(event) => setClue(event.target.value)}
-                      disabled={busy}
-                      placeholder="The host writes down the clue"
-                    />
-                  </label>
-                  <button className="btn" disabled={busy || !clue.trim()}>
-                    Let the group guess
-                  </button>
-                </form>
+                <p className="kicker">Waiting for the clue…</p>
               </>
             )}
             {game.stage === 'guess' && (
@@ -99,7 +77,7 @@ function PartyRound({ room, state, act, game }: HostScreenProps & { game: PartyS
                   Discuss where the clue belongs. The clue giver listens while everyone else agrees on a
                   guess.
                 </p>
-                <Spectrum game={game} />
+                <Spectrum game={game} guess={guess} onGuess={setGuess} disabled={busy} />
                 <form
                   className="step"
                   onSubmit={(event) => {
@@ -107,15 +85,6 @@ function PartyRound({ room, state, act, game }: HostScreenProps & { game: PartyS
                     void save(() => partyGuess(game, guess))
                   }}
                 >
-                  <input
-                    type="range"
-                    aria-label="Guess slider"
-                    min={0}
-                    max={100}
-                    value={guess}
-                    onChange={(event) => setGuess(Number(event.target.value))}
-                    disabled={busy}
-                  />
                   <label className="field">
                     Group guess · 0 to 100
                     <input
@@ -221,7 +190,23 @@ function PartyRound({ room, state, act, game }: HostScreenProps & { game: PartyS
     </div>
   )
 }
-function Spectrum({ game, reveal = false }: { game: PartyState; reveal?: boolean }) {
+/** The scale. `reveal` stars the target; `dot` marks it for the clue giver's phone. */
+export function Spectrum({
+  game,
+  reveal = false,
+  dot = false,
+  guess,
+  onGuess,
+  disabled = false,
+}: {
+  game: PartyState
+  reveal?: boolean
+  dot?: boolean
+  /** With `onGuess`, the scale becomes a slider: drag the dot to guess. */
+  guess?: number
+  onGuess?: (value: number) => void
+  disabled?: boolean
+}) {
   return (
     <div className="party-spectrum">
       <div className="party-spectrum-labels">
@@ -234,6 +219,19 @@ function Spectrum({ game, reveal = false }: { game: PartyState; reveal?: boolean
             ★
           </span>
         )}
+        {onGuess && (
+          <input
+            type="range"
+            className="party-spectrum-range"
+            aria-label="Group guess"
+            min={0}
+            max={100}
+            value={guess ?? 50}
+            onChange={(event) => onGuess(Number(event.target.value))}
+            disabled={disabled}
+          />
+        )}
+        {dot && <i className="party-spectrum-dot" style={{ left: `${game.target}%` }} aria-label="Your target" />}
       </div>
       <div className="party-spectrum-labels">
         <span>0</span>

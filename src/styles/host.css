@@ -1162,6 +1162,63 @@
   color: var(--ink);
   font-size: 44px;
 }
+.party-spectrum-dot {
+  position: absolute;
+  top: 50%;
+  width: 30px;
+  height: 30px;
+  transform: translate(-50%, -50%);
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+  background: var(--white);
+}
+.party-spectrum-range {
+  /* The thumb is the guess dot: widen by one thumb so its centre spans 0 to 100% of the track. */
+  position: absolute;
+  top: 50%;
+  left: -17px;
+  width: calc(100% + 34px);
+  height: 44px;
+  margin: 0;
+  transform: translateY(-50%);
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+.party-main input.party-spectrum-range {
+  width: calc(100% + 34px);
+}
+.party-spectrum-range::-webkit-slider-runnable-track {
+  background: transparent;
+}
+.party-spectrum-range::-moz-range-track {
+  background: transparent;
+}
+.party-spectrum-range::-webkit-slider-thumb {
+  appearance: none;
+  width: 34px;
+  height: 34px;
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+  background: var(--purple);
+  box-shadow: 0 2px 0 var(--ink);
+}
+.party-spectrum-range::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 34px;
+  height: 34px;
+  border: 4px solid var(--ink);
+  border-radius: 50%;
+  background: var(--purple);
+}
+.party-spectrum-range:focus-visible::-webkit-slider-thumb {
+  outline: 3px solid var(--ink);
+  outline-offset: 3px;
+}
+.party-spectrum-range:disabled {
+  cursor: default;
+  opacity: 0.6;
+}
 .party-votes {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
