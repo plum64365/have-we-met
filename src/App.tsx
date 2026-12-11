@@ -7,6 +7,7 @@ import Host from './pages/Host.tsx'
 import Play from './pages/Play.tsx'
 import Room from './pages/Room.tsx'
 const Wizard = lazy(() => import('./pages/Wizard.tsx'))
+const Portfolio = lazy(() => import('./pages/Portfolio.tsx'))
 
 const Stories = lazy(() => import('./pages/Stories.tsx').then((module) => ({ default: module.Stories })))
 const StoryDetail = lazy(() =>
@@ -59,6 +60,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/stories" element={<Stories />} />
+          <Route path="/portfolio" element={<Portfolio />} />
           <Route path="/stories/write" element={<StoryEditor />} />
           <Route path="/stories/mine" element={<MyStories />} />
           <Route path="/stories/:id" element={<StoryDetail />} />
