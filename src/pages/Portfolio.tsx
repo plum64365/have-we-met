@@ -196,8 +196,14 @@ const ITERATIONS: { after: string; found: string; changes: { date: string; what:
 ]
 
 const PROCESS: { phase: string; note?: string; todo?: string }[] = [
-  { phase: 'Research', todo: 'what we read, who we talked to, the setting we chose' },
-  { phase: 'Concept', todo: 'ideas we considered and why this one' },
+  {
+    phase: 'Research',
+    note: 'Researched how to help students get to know each other and landed on a virtual library experience. After feedback, we pivoted to a deep-conversation aid and game generator; 70% of survey respondents said they’d be willing to join a game.',
+  },
+  {
+    phase: 'Concept',
+    note: 'An in-person, one-shared-screen icebreaker game that gradually gets deeper and ends with a plan to meet again.',
+  },
   { phase: 'First prototype', note: 'Working multiplayer build, Nov 10' },
   { phase: 'Playtest round 1', note: 'Weeks 7–8: four classmates in class, then a prototype showing for our TA' },
   { phase: 'Iterate', note: 'Adaptive game choice, phone-based Habet and Wavelength, simpler quiz' },
@@ -212,6 +218,7 @@ const TEAM = ['Zach', 'Felix', 'Alex', 'Erika']
 const CONTRIBUTIONS: Record<string, string> = {
   Felix:
     'Built most of the round-1 iteration: quiz variety and better game prompts, 12-player rooms, introductions and the community board, the campus discovery flow, and the adaptive middle-game picker. Tracked down the database bug that blocked quiz saves. For the final: screenshots, the demo clip, the change log, and keeping the live game running.',
+  Alex: 'Built the research deck for Phase 2 and synthesized the team’s survey and competitor research into the slides, with citations. Led early research brainstorming on the game format, pivoting from a virtual library to a game-style activity about connecting people, and helped ideate the games. For the final: collected feedback from the testing rounds, analyzed what players said and did, and wrote the setting, concept and reflection, connecting the design to readings and research.',
 }
 
 export default function Portfolio() {
@@ -264,16 +271,28 @@ export default function Portfolio() {
 
         <Section id="problem" kicker="01 · Social setting" title="The setting and the problem">
           <div className="pf-card">
-            <Todo>
-              <p>
-                Describe the social setting: who is in the room (e.g. new students at orientation, a club’s first
-                meeting), how many people, and what usually happens there.
-              </p>
-              <p>
-                State the problem in one or two sentences: why small talk with strangers stalls, and what is lost when
-                it does. Back it with what you observed or read.
-              </p>
-            </Todo>
+            <p>
+              Our setting is the first hour of a new group wanting to get to know each other, like a new dorm floor, a
+              club meeting with new members, a hostel night, or any other place where people want to start talking and
+              need a way to start a conversation.
+            </p>
+            <p>
+              In this situation, people usually start small talk or fun-fact circles, both of which end up stalling and
+              lack the depth needed to really connect with each other.
+            </p>
+            <p>
+              There’s a strong desire for people to connect, with 64.7% of U.S. college students saying that they feel
+              lonely [1], and our own survey of 20 students showing that 95% wanted to meet people, but 2/3 of them got
+              stuck not knowing how to start or integrate into an existing group.
+            </p>
+            <p>
+              Out of the people that were able to meet a group, none of them made plans after and 35% never talked to
+              them again [2].
+            </p>
+            <p>
+              It’s clear that the hardest part is starting that first conversation, and finding a way to secure a second
+              one.
+            </p>
           </div>
         </Section>
 
@@ -301,10 +320,27 @@ export default function Portfolio() {
                 reason and a place to meet again.
               </li>
             </ul>
-            <Todo>
-              Compare with what exists (icebreaker games, Jackbox-style party games, orientation activities) and say
-              precisely what is new here.
-            </Todo>
+            <p>
+              Party games like Quiplash and Fibbage are funny and let people use their phones to engage with others, but
+              they reward competition and absurdity over actual connection.
+            </p>
+            <p>
+              On the other hand, games like We’re Not Really Strangers have leveled, “deeper” questions, yet they use the
+              same set of cards for every group, lacking customization and specificity.
+            </p>
+            <p>
+              Other games like TierMaker are designed for a single person, and personalized conversation card games like
+              Couch Questions are fun but aren’t designed for people who aren’t already close.
+            </p>
+            <p>
+              Personalized questions and multiplayer party games both exist, but separately, and none of them are
+              designed for people meeting for the first time to get close.
+            </p>
+            <p>
+              What’s new about “Have We Met?” is that it’s built for strangers, personalized for every group, with the
+              rounds escalating purposefully from playful to personal. Once they’re done, it ends with a hangout plan and
+              room page so that they already have a reason to meet again.
+            </p>
           </div>
         </Section>
 
@@ -433,18 +469,105 @@ export default function Portfolio() {
 
         <Section id="reflection" kicker="07 · Reflection" title="Looking back at the social setting">
           <div className="pf-card">
-            <Todo>
-              <p>
-                Reflect on how well the design fits the setting: what it helps with, what it can’t fix, who it might
-                leave out, and what you would change. Connect each point to course readings or research, using
-                numbered citations like this: [1].
-              </p>
-            </Todo>
+            <p>
+              In regards to the setting, our design does really help with making the first interaction as simple and
+              friendly as possible.
+            </p>
+            <p>
+              Kraut, Burke, and Riedl describe retention as fragile in a newcomer’s first interactions, with friendly
+              early contact being the reason people stick around [3], so our quiz and common-ground reveal help make that
+              first step as frictionless as possible.
+            </p>
+            <p>
+              People are able to find out what they have in common to start conversations, and immediately jump into
+              games designed to get them talking, rather than struggle finding what they might be able to talk about.
+            </p>
+            <p>
+              The Talk It Out section then moves from light and fun activities to more personal prompts, so that they’re
+              able to get comfortable talking with each other, then slowly progress to more personal, deeper
+              conversations to ease them into really connecting and getting to know each other, past just their hobbies
+              and interests.
+            </p>
+            <p>
+              This gradual escalation was inspired by Aron et al., who found that pairs who took turns sharing
+              increasingly personal information felt closer [4].
+            </p>
+            <p>
+              Despite this, the game is only useful if there are enough people to play it, as Grudin states [5]. With
+              “Have We Met?” being a room-based game, a session with 2 players isn’t able to run as smoothly as it would
+              with more players.
+            </p>
+            <p>
+              Similarly, if the shared room page and community board aren’t used, then it isn’t able to serve the purpose
+              we intended as well: to encourage people to spend time together and have a record of the time they
+              shared. It also isn’t able to help facilitate these connections if people aren’t in a position to play the
+              game.
+            </p>
+            <p>
+              Another limitation is that the game assumes players are willing to speak out loud, which might leave out
+              quieter or less comfortable players. Our survey sampled students from clubs and study abroad channels, so it
+              might not represent all of the possible groups that might use the game.
+            </p>
+            <p>
+              Kraut et al. also noted that labeling people newcomers and old-timers can create in-group/out-group bias
+              [3], and groups where some people already know each other already have that subconscious split.
+            </p>
+            <p>
+              With this in mind, we tried to make the games as interactive as possible, where the whole group interacts
+              equally in a new experience, even if some people might already know each other.
+            </p>
+            <p>
+              The games are also very dependent on players being able to speak together in English. Similar to how
+              players might not be willing to speak out loud, players using this in a place abroad might feel left out,
+              as the games rely heavily on speaking English.
+            </p>
+            <p>
+              Just like how value sensitive design asks designers to consider people affected by a system who might not
+              be its intended users [6], we assumed most people using the app would speak English, but it might leave
+              out users who still want to participate yet aren’t able to do so because of this.
+            </p>
+            <p>
+              With all of this in mind, what we would change for the future would be adding more games that are more
+              universal and allow people to bond without the pressure of speaking up, or the requirement of speaking the
+              same language.
+            </p>
+            <p>
+              One example is games where people draw images and add onto each other’s drawings, like Gartic Phone or
+              Skribbl.io, to encourage shyer participants to engage more. Adding more language support and a way for
+              people to communicate across language barriers might also help people connect while abroad.
+            </p>
+            <p>
+              Finally, a follow-up that removes the friction of actually having that second hangout, by putting it on
+              participants’ calendars and helping with the planning, might also help.
+            </p>
             <h3 className="pf-h3 pf-refs-title">References</h3>
             <ol className="pf-refs">
-              <li className="pf-todo-inline">TODO: Author, A. (Year). Title. Venue. Link.</li>
-              <li className="pf-todo-inline">TODO: Author, B. (Year). Title. Venue. Link.</li>
-              <li className="pf-todo-inline">TODO: Author, C. (Year). Title. Venue. Link.</li>
+              <li>
+                Active Minds &amp; TimelyCare. (2024). Loneliness, Resilience, and Mental Health: A Call for Campus
+                Action.
+              </li>
+              <li>Team 16. (2026). P2 research survey, n = 20. COGS 123, University of California San Diego.</li>
+              <li>
+                Kraut, R. E., Burke, M., &amp; Riedl, J. (2012). Dealing with newcomers. In R. E. Kraut &amp; P. Resnick
+                (Eds.), Building Successful Online Communities: Evidence-Based Social Design (pp. 179–230). MIT Press.
+              </li>
+              <li>
+                Aron, A., Melinat, E., Aron, E. N., Vallone, R. D., &amp; Bator, R. J. (1997). The experimental
+                generation of interpersonal closeness: A procedure and some preliminary findings. Personality and Social
+                Psychology Bulletin, 23(4), 363–377.{' '}
+                <a href="https://doi.org/10.1177/0146167297234003" target="_blank" rel="noopener noreferrer">
+                  https://doi.org/10.1177/0146167297234003
+                </a>
+              </li>
+              <li>
+                Grudin, J. (1994). Groupware and social dynamics: Eight challenges for developers. Communications of the
+                ACM, 37(1), 92–105.
+              </li>
+              <li>
+                Friedman, B., Kahn, P. H., Jr., Borning, A., &amp; Huldtgren, A. (2013). Value sensitive design and
+                information systems. In Early Engagement and New Technologies: Opening Up the Laboratory (pp. 55–95).
+                Springer.
+              </li>
             </ol>
           </div>
         </Section>
@@ -484,9 +607,14 @@ export default function Portfolio() {
 
         <Section id="links" kicker="10 · Links" title="Slides, talk and prototype">
           <div className="pf-links">
-            <span className="btn btn-white pf-link-todo" aria-disabled="true">
-              Slides <small>TODO: add link</small>
-            </span>
+            <a
+              className="btn btn-white"
+              href="https://docs.google.com/presentation/d/1rfsUMCfj_fE16DM1fEMzZMpHa2_Zf8J1CGWNT09YrDQ/edit?usp=sharing"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Slides
+            </a>
             <span className="btn btn-white pf-link-todo" aria-disabled="true">
               Recorded talk <small>TODO: add link</small>
             </span>

@@ -419,6 +419,10 @@ html:has(.pf) {
   display: grid;
   gap: 6px;
 }
+/* Long DOI links must wrap, or they push the list past a phone screen. */
+.pf-refs a {
+  overflow-wrap: anywhere;
+}
 
 /* --- Process timeline ------------------------------------------------------------- */
 .pf-timeline {
