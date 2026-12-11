@@ -8,16 +8,6 @@ import './Portfolio.css'
 
 const MEDIA = '/portfolio/media'
 
-/** A clearly marked placeholder for content the team hasn't written yet. */
-function Todo({ children }: { children: ReactNode }) {
-  return (
-    <div className="pf-todo" role="note">
-      <span className="pf-todo-tag">TODO</span>
-      <div>{children}</div>
-    </div>
-  )
-}
-
 function Section({
   id,
   kicker,
@@ -195,7 +185,39 @@ const ITERATIONS: { after: string; found: string; changes: { date: string; what:
   },
 ]
 
-const PROCESS: { phase: string; note?: string; todo?: string }[] = [
+const FINDINGS: { saw: string; said: string; meant: string }[] = [
+  {
+    saw: '11 of 19 testers picked the deeper conversation questions as what helped them get to know people most, and 16 of 19 felt more connected by the end.',
+    said: 'I felt especially connected during the final questions round.',
+    meant: 'Keep Talk It Out as the last round so the session builds from playful to personal.',
+  },
+  {
+    saw: 'One player ranked the Tier List for the whole group while everyone else just talked.',
+    said: 'Maybe some sort of voting system for the tier list instead of having one person make the final decision',
+    meant: 'Give everyone a say: the group now decides when the Tier List is finished, and Habet and Wavelength take input from every phone.',
+  },
+  {
+    saw: 'A tester who already knew the group said their connection stayed about the same.',
+    said: 'Possibly lessen the amount of real questions, since I wouldn’t feel as comfortable sharing those information with new people.',
+    meant: 'Personal questions need a way out: the game nominates who starts, and we’d test an explicit pass option.',
+  },
+]
+
+const QUOTES: { text: string; who: string; tone: string }[] = [
+  {
+    text: 'I really liked the phones down activities since it encouraged more direct interaction.',
+    who: 'Playtester, round 1 (weeks 7–8)',
+    tone: 'pink',
+  },
+  { text: 'Add a leaderboard or blog for photos after they hangout', who: 'Playtester, round 1 (weeks 7–8)', tone: 'cyan' },
+  {
+    text: 'have all players answer before hand on their phones… Basically just add more guidance and structure',
+    who: 'Playtester, round 2 (week 10)',
+    tone: 'yellow',
+  },
+]
+
+const PROCESS:{ phase: string; note?: string; todo?: string }[] = [
   {
     phase: 'Research',
     note: 'Researched how to help students get to know each other and landed on a virtual library experience. After feedback, we pivoted to a deep-conversation aid and game generator; 70% of survey respondents said they’d be willing to join a game.',
@@ -378,7 +400,6 @@ export default function Portfolio() {
             />
             <figcaption>A one-minute session on the live prototype, from joining to the hangout idea (sped up in places).</figcaption>
           </figure>
-          <Todo>Confirm the session length in the heading (“about 20 minutes”) against your playtest timings.</Todo>
         </Section>
 
         <Section id="testing" kicker="04 · Testing" title="How we tested it">
@@ -408,6 +429,10 @@ export default function Portfolio() {
 
         <Section id="learned" kicker="05 · Findings" title="What people did vs. what they said">
           <div className="pf-card">
+            <p className="pf-lead">
+              We watched every session, and 19 testers filled in a feedback survey afterwards [7]. Here is how what they
+              did lined up with what they told us.
+            </p>
             <div className="pf-table-wrap">
               <table className="pf-table">
                 <thead>
@@ -418,17 +443,11 @@ export default function Portfolio() {
                   </tr>
                 </thead>
                 <tbody>
-                  {[1, 2, 3].map((n) => (
-                    <tr key={n}>
-                      <td data-label="What we saw" className="pf-todo-inline">
-                        TODO: observed behavior {n}
-                      </td>
-                      <td data-label="What they said" className="pf-todo-inline">
-                        TODO: what participants reported
-                      </td>
-                      <td data-label="What it meant" className="pf-todo-inline">
-                        TODO: the design implication
-                      </td>
+                  {FINDINGS.map((row) => (
+                    <tr key={row.saw}>
+                      <td data-label="What we saw">{row.saw}</td>
+                      <td data-label="What they said">“{row.said}”</td>
+                      <td data-label="What it meant">{row.meant}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -436,10 +455,10 @@ export default function Portfolio() {
             </div>
           </div>
           <div className="pf-quotes">
-            {['pink', 'cyan', 'yellow'].map((tone, i) => (
-              <blockquote key={tone} className={`pf-quote pf-bg-${tone}`}>
-                <p>“TODO: a real participant quote.”</p>
-                <footer>TODO: participant {i + 1}, round, context</footer>
+            {QUOTES.map((quote) => (
+              <blockquote key={quote.text} className={`pf-quote pf-bg-${quote.tone}`}>
+                <p>“{quote.text}”</p>
+                <footer>{quote.who}</footer>
               </blockquote>
             ))}
           </div>
@@ -569,6 +588,7 @@ export default function Portfolio() {
                 information systems. In Early Engagement and New Technologies: Opening Up the Laboratory (pp. 55–95).
                 Springer.
               </li>
+              <li>Team 16. (2026). Playtesting feedback survey, n = 19. COGS 123, UC San Diego.</li>
             </ol>
           </div>
         </Section>
