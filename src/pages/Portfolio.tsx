@@ -216,6 +216,7 @@ const TEAM = ['Zach', 'Felix', 'Alex', 'Erika']
 
 // Each teammate writes their own entry; anyone missing still shows a TODO.
 const CONTRIBUTIONS: Record<string, string> = {
+  Zach: 'Designed the game’s architecture and built the first working multiplayer build, and owned the tech plan, mockups and system diagram for the prototype phase. Made stories live, so authors can publish and edit their own. After week 10: improved Habet and moved it onto phones, moved Wavelength onto phones, simplified the quiz, and polished the app’s animations and UI layout. For the final: the portfolio page.',
   Felix:
     'Built most of the round-1 iteration: quiz variety and better game prompts, 12-player rooms, introductions and the community board, the campus discovery flow, and the adaptive middle-game picker. Tracked down the database bug that blocked quiz saves. For the final: screenshots, the demo clip, the change log, and keeping the live game running.',
   Alex: 'Built the research deck for Phase 2 and synthesized the team’s survey and competitor research into the slides, with citations. Led early research brainstorming on the game format, pivoting from a virtual library to a game-style activity about connecting people, and helped ideate the games. For the final: collected feedback from the testing rounds, analyzed what players said and did, and wrote the setting, concept and reflection, connecting the design to readings and research.',
