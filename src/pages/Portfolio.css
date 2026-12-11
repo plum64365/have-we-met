@@ -385,6 +385,29 @@ html:has(.pf) {
   min-width: 70px;
   text-align: center;
 }
+.pf-iter {
+  margin-top: 24px;
+}
+.pf-iter-found {
+  margin: 6px 0 12px;
+  font-style: italic;
+}
+.pf-video {
+  margin: 32px 0 0;
+}
+.pf-video video {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: var(--outline);
+  border-radius: var(--radius);
+  background: #5328e2;
+}
+.pf-video figcaption {
+  margin-top: 10px;
+  font-size: 15px;
+  font-weight: 700;
+}
 
 /* --- References ------------------------------------------------------------------- */
 .pf-refs-title {

@@ -123,36 +123,96 @@ const FLOW: { step: string; title: string; body: string; shots: Shot[]; tone: st
   },
 ]
 
-const ROUNDS = [
-  { when: 'Weeks 7–8', name: 'Round 1', tone: 'cyan' },
-  { when: 'Week 10', name: 'Round 2', tone: 'yellow' },
-  { when: 'Round 3', name: 'Playtests', tone: 'pink' },
+type Round = { when: string; name: string; tone: string; who?: string; tested?: string; method?: string }
+
+const ROUNDS: Round[] = [
+  {
+    when: 'Weeks 7–8',
+    name: 'Round 1',
+    tone: 'cyan',
+    who: 'Four classmates in one group in class, then a prototype showing for our TA and the class.',
+    tested:
+      'The first multiplayer build: rooms of up to six, one fixed middle game. Did a whole session hold up, and did it feel worth coming back to?',
+    method: 'Watched a full game, noted where it dragged, then collected feedback from testers and the TA.',
+  },
+  {
+    when: 'Week 10',
+    name: 'Round 2',
+    tone: 'yellow',
+    who: 'Classmates and our TA in class.',
+    tested:
+      'The adaptive build: 12-player rooms, a middle game picked for the group, the community board and stories, and the simpler home screen.',
+    method: 'Ran the game end to end with the class, with a focus on how the app works and how hosting it feels.',
+  },
+  {
+    when: 'Between rounds',
+    name: 'Playtests',
+    tone: 'pink',
+    who: 'Friends and roommates, in private sessions each of us ran on our own.',
+    tested: 'Each new build before we brought it to class.',
+    method: 'Played full sessions, then wrote down design problems and bugs and compared notes as a team.',
+  },
 ]
 
-// Real, dated changes from the commit history. The "why" for each still needs the playtest that prompted it.
-const CHANGES = [
-  { date: 'Nov 12', what: 'More quiz variety, better game prompts and hangout matching' },
-  { date: 'Nov 15', what: 'Rooms grew to twelve players; added introductions and a persistent community board' },
-  { date: 'Nov 15', what: 'Added a campus discovery flow for new-student groups and returning-group stories' },
-  { date: 'Nov 20', what: 'Adaptive three-game sessions: the middle game is picked from the group’s answers' },
-  { date: 'Dec 3', what: 'Simpler quiz: tap-to-talk, no intro text, always ask preferred game length' },
-  { date: 'Dec 3', what: 'Tier List no longer advances automatically; the group decides when it’s done' },
-  { date: 'Dec 3', what: 'Habet moved onto phones, with lives and “doesn’t count?” votes; passing removed' },
-  { date: 'Dec 3', what: 'Wavelength clue giver types the clue on their phone and drags the guess on the scale' },
+// Real, dated changes from the commit history, grouped under the testing that prompted them (docs/iterations.md).
+const ITERATIONS: { after: string; found: string; changes: { date: string; what: string }[] }[] = [
+  {
+    after: 'Round 1 · weeks 7–8',
+    found: 'With four players we didn’t like our middle game, some parts ran too long, and real groups were bigger than our six-player cap.',
+    changes: [
+      { date: 'Nov 12', what: 'More quiz variety, better game prompts and hangout matching' },
+      { date: 'Nov 15', what: 'Rooms grew to twelve players, with player introductions' },
+    ],
+  },
+  {
+    after: 'Prototype showing',
+    found: 'Our TA and classmates said people needed a reason to keep coming back after the game ends.',
+    changes: [
+      { date: 'Nov 15', what: 'A community board that stays up after the game' },
+      { date: 'Nov 15', what: 'A campus discovery flow for new-student groups, and stories for groups that return' },
+      { date: 'Nov 19', what: 'Stories can be published live and edited by their authors' },
+    ],
+  },
+  {
+    after: 'Private playtests',
+    found: 'Our own sessions surfaced design problems, and one fixed middle game didn’t suit every group.',
+    changes: [
+      { date: 'Nov 20', what: 'Adaptive three-game sessions: the middle game is picked from the group’s answers' },
+      { date: 'Nov 20', what: 'Unfinished quiz answers survive a refresh or a locked phone' },
+      { date: 'Dec 1', what: 'A simpler home screen, and optional music that pauses during discussion' },
+    ],
+  },
+  {
+    after: 'Round 2 · week 10',
+    found: 'Feedback focused on the app itself and on how hosting it should work.',
+    changes: [
+      { date: 'Dec 3', what: 'A simpler host lobby that shows who has finished the quiz and counts down to start' },
+      { date: 'Dec 3', what: 'Simpler quiz: tap-to-talk, no intro text, always ask preferred game length' },
+      { date: 'Dec 3', what: 'Tier List no longer advances automatically; the group decides when it’s done' },
+      { date: 'Dec 3', what: 'Habet moved onto phones, with lives and “doesn’t count?” votes; passing removed' },
+      { date: 'Dec 3', what: 'Wavelength clue giver types the clue on their phone and drags the guess on the scale' },
+    ],
+  },
 ]
 
 const PROCESS: { phase: string; note?: string; todo?: string }[] = [
   { phase: 'Research', todo: 'what we read, who we talked to, the setting we chose' },
   { phase: 'Concept', todo: 'ideas we considered and why this one' },
   { phase: 'First prototype', note: 'Working multiplayer build, Nov 10' },
-  { phase: 'Playtest round 1', note: 'Weeks 7–8', todo: 'sessions and people' },
+  { phase: 'Playtest round 1', note: 'Weeks 7–8: four classmates in class, then a prototype showing for our TA' },
   { phase: 'Iterate', note: 'Adaptive game choice, phone-based Habet and Wavelength, simpler quiz' },
-  { phase: 'Playtest round 2', note: 'Week 10', todo: 'sessions and people' },
-  { phase: 'Playtests', todo: 'date and format' },
+  { phase: 'Playtest round 2', note: 'Week 10: classmates and our TA, focused on the app and hosting' },
+  { phase: 'Playtests', note: 'Private sessions each of us ran with friends between class tests' },
   { phase: 'Final', note: 'Slides, recorded talk, this page' },
 ]
 
 const TEAM = ['Zach', 'Felix', 'Alex', 'Erika']
+
+// Each teammate writes their own entry; anyone missing still shows a TODO.
+const CONTRIBUTIONS: Record<string, string> = {
+  Felix:
+    'Built most of the round-1 iteration: quiz variety and better game prompts, 12-player rooms, introductions and the community board, the campus discovery flow, and the adaptive middle-game picker. Tracked down the database bug that blocked quiz saves. For the final: screenshots, the demo clip, the change log, and keeping the live game running.',
+}
 
 export default function Portfolio() {
   useTheme('purple')
@@ -268,6 +328,19 @@ export default function Portfolio() {
               </li>
             ))}
           </ol>
+          <figure className="pf-video">
+            <video
+              src={`${MEDIA}/demo.mp4`}
+              poster={`${MEDIA}/demo-poster.jpg`}
+              controls
+              muted
+              playsInline
+              preload="none"
+              width={1920}
+              height={1080}
+            />
+            <figcaption>A one-minute session on the live prototype, from joining to the hangout idea (sped up in places).</figcaption>
+          </figure>
           <Todo>Confirm the session length in the heading (“about 20 minutes”) against your playtest timings.</Todo>
         </Section>
 
@@ -279,11 +352,17 @@ export default function Portfolio() {
                 <h3 className="pf-h3">{round.name}</h3>
                 <dl className="pf-dl">
                   <dt>Who</dt>
-                  <dd className="pf-todo-inline">TODO: participants, number of groups and group sizes</dd>
+                  <dd className={round.who ? undefined : 'pf-todo-inline'}>
+                    {round.who ?? 'TODO: participants, number of groups and group sizes'}
+                  </dd>
                   <dt>What we tested</dt>
-                  <dd className="pf-todo-inline">TODO: the build and the questions we wanted answered</dd>
+                  <dd className={round.tested ? undefined : 'pf-todo-inline'}>
+                    {round.tested ?? 'TODO: the build and the questions we wanted answered'}
+                  </dd>
                   <dt>Method</dt>
-                  <dd className="pf-todo-inline">TODO: observation, timing, think-aloud, interviews, surveys</dd>
+                  <dd className={round.method ? undefined : 'pf-todo-inline'}>
+                    {round.method ?? 'TODO: observation, timing, think-aloud, interviews, surveys'}
+                  </dd>
                 </dl>
               </article>
             ))}
@@ -331,19 +410,24 @@ export default function Portfolio() {
 
         <Section id="iteration" kicker="06 · Iteration" title="How we iterated">
           <div className="pf-card">
-            <p className="pf-lead">Changes to the prototype after each round, from the project history.</p>
-            <ul className="pf-changes">
-              {CHANGES.map((change) => (
-                <li key={change.what}>
-                  <span className="pf-chip pf-bg-lilac">{change.date}</span>
-                  <span>{change.what}</span>
-                </li>
-              ))}
-            </ul>
-            <Todo>
-              Link each change to the finding that prompted it (“In round 1, players …, so we …”), and add before and
-              after screenshots to <code>public/portfolio/media/</code> for the biggest one or two.
-            </Todo>
+            <p className="pf-lead">
+              After every session we compared what testers and our TA told us with what we saw, then changed the next
+              build. Dated from the project history.
+            </p>
+            {ITERATIONS.map((step) => (
+              <div key={step.after} className="pf-iter">
+                <h3 className="pf-h3">After {step.after}</h3>
+                <p className="pf-iter-found">{step.found}</p>
+                <ul className="pf-changes">
+                  {step.changes.map((change) => (
+                    <li key={change.what}>
+                      <span className="pf-chip pf-bg-lilac">{change.date}</span>
+                      <span>{change.what}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </div>
         </Section>
 
@@ -388,7 +472,11 @@ export default function Portfolio() {
                   {name[0]}
                 </span>
                 <h3 className="pf-h3">{name}</h3>
-                <p className="pf-todo-inline">TODO: role and main contributions</p>
+                {CONTRIBUTIONS[name] ? (
+                  <p>{CONTRIBUTIONS[name]}</p>
+                ) : (
+                  <p className="pf-todo-inline">TODO: role and main contributions</p>
+                )}
               </article>
             ))}
           </div>
