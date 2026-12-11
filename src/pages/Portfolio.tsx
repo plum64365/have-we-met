@@ -126,7 +126,7 @@ const FLOW: { step: string; title: string; body: string; shots: Shot[]; tone: st
 const ROUNDS = [
   { when: 'Weeks 7–8', name: 'Round 1', tone: 'cyan' },
   { when: 'Week 10', name: 'Round 2', tone: 'yellow' },
-  { when: 'DCo', name: 'Design Co playtests', tone: 'pink' },
+  { when: 'Round 3', name: 'Playtests', tone: 'pink' },
 ]
 
 // Real, dated changes from the commit history. The "why" for each still needs the playtest that prompted it.
@@ -148,7 +148,7 @@ const PROCESS: { phase: string; note?: string; todo?: string }[] = [
   { phase: 'Playtest round 1', note: 'Weeks 7–8', todo: 'sessions and people' },
   { phase: 'Iterate', note: 'Adaptive game choice, phone-based Habet and Wavelength, simpler quiz' },
   { phase: 'Playtest round 2', note: 'Week 10', todo: 'sessions and people' },
-  { phase: 'DCo playtests', todo: 'date and format' },
+  { phase: 'Playtests', todo: 'date and format' },
   { phase: 'Final', note: 'Slides, recorded talk, this page' },
 ]
 
