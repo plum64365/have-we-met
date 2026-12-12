@@ -638,9 +638,14 @@ export default function Portfolio() {
             >
               Slides
             </a>
-            <span className="btn btn-white pf-link-todo" aria-disabled="true">
-              Recorded talk <small>TODO: add link</small>
-            </span>
+            <a
+              className="btn btn-white"
+              href="https://www.youtube.com/watch?v=ugV72ZnjpEc"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Recorded talk
+            </a>
             <a className="btn btn-cyan" href="/">
               Live prototype
             </a>
